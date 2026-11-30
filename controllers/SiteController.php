@@ -54,11 +54,41 @@ class SiteController
 
     public function account()
     {
+        $this->render('account', 'Tài khoản');
+    }
+
+    public function login()
+    {
         $this->render('login', 'Đăng nhập');
     }
 
     public function register()
     {
         $this->render('register', 'Đăng ký');
+    }
+
+    public function bookingService()
+    {
+        $this->render('booking-service', 'Đặt lịch - Chọn dịch vụ', [
+            'services' => $this->model->services(),
+            'branches' => $this->model->branches(),
+        ]);
+    }
+
+    public function bookingBarber()
+    {
+        $this->render('booking-barber', 'Đặt lịch - Chọn thợ', [
+            'barbers' => $this->model->barbers(),
+        ]);
+    }
+
+    public function bookingTime()
+    {
+        $this->render('booking-time', 'Đặt lịch - Chọn giờ');
+    }
+
+    public function bookingPayment()
+    {
+        $this->render('booking-payment', 'Đặt lịch - Thanh toán');
     }
 }

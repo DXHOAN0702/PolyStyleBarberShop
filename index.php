@@ -25,8 +25,23 @@ switch ($act) {
     case 'account':
         $controller->account();
         break;
+    case 'login':
+        $controller->login();
+        break;
     case 'register':
         $controller->register();
+        break;
+    case 'booking-service':
+        $controller->bookingService();
+        break;
+    case 'booking-barber':
+        $controller->bookingBarber();
+        break;
+    case 'booking-time':
+        $controller->bookingTime();
+        break;
+    case 'booking-payment':
+        $controller->bookingPayment();
         break;
     case 'home':
     default:

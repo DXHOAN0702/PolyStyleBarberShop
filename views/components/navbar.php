@@ -22,7 +22,7 @@ $navigation = [
                 <a class="<?= $currentPage === $route ? 'active' : '' ?>" href="<?= BASE_URL ?>?act=<?= $route ?>"><?= $label ?></a>
             <?php endforeach; ?>
             <a class="account-link <?= in_array($currentPage, ['account', 'register'], true) ? 'active' : '' ?>" href="<?= BASE_URL ?>?act=account">Tài khoản</a>
-            <a class="button button-dark nav-booking" href="<?= BASE_URL ?>?act=services#services-list">Đặt lịch ngay <span>→</span></a>
+            <a class="button button-dark nav-booking" href="<?= BASE_URL ?>?act=booking-service">Đặt lịch ngay <span>→</span></a>
         </nav>
     </div>
 </header>
