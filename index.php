@@ -5,8 +5,10 @@ require_once './commons/env.php'; // Khai báo biến môi trường
 require_once './commons/function.php'; // Hàm hỗ trợ
 
 require_once './controllers/SiteController.php';
+require_once './controllers/AdminController.php';
 
 $controller = new SiteController();
+$adminController = new AdminController();
 $act = $_GET['act'] ?? 'home';
 
 switch ($act) {
@@ -42,6 +44,30 @@ switch ($act) {
         break;
     case 'booking-payment':
         $controller->bookingPayment();
+        break;
+    case 'staff-appointments':
+        $adminController->staffAppointments();
+        break;
+    case 'staff-income':
+        $adminController->staffIncome();
+        break;
+    case 'admin-overview':
+        $adminController->overview();
+        break;
+    case 'admin-appointments':
+        $adminController->appointments();
+        break;
+    case 'admin-services':
+        $adminController->services();
+        break;
+    case 'admin-staff':
+        $adminController->staff();
+        break;
+    case 'admin-customers':
+        $adminController->customers();
+        break;
+    case 'admin-revenue':
+        $adminController->revenue();
         break;
     case 'home':
     default:
