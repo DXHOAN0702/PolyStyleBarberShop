@@ -1,22 +1,24 @@
 <section class="account-page page-wrap">
-    <header class="account-heading"><h1>TÀI KHOẢN CỦA BẠN</h1><p>Chào Tuấn, luôn sẵn sàng cho diện mạo tiếp theo.</p></header>
+    <header class="account-heading"><h1>TÀI KHOẢN CỦA BẠN</h1><p>Chào <?= htmlspecialchars($_SESSION['user']['full_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>, luôn sẵn sàng cho diện mạo tiếp theo.</p></header>
     <div class="account-layout">
         <aside class="account-sidebar">
-            <h2>NGUYỄN MINH TUẤN</h2>
+            <h2><?= htmlspecialchars($_SESSION['user']['full_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></h2>
             <p>Thành viên từ 06/2026</p>
             <nav>
                 <button class="selected" type="button">Hồ sơ cá nhân</button>
                 <button type="button">Lịch sử đặt lịch</button>
-                <a href="<?= BASE_URL ?>?act=login">Đăng xuất</a>
+                <form action="<?= BASE_URL ?>?act=logout" method="post">
+                    <button type="submit">Đăng xuất</button>
+                </form>
             </nav>
         </aside>
         <div class="account-content">
             <section class="profile-card">
                 <div class="profile-title"><h2>THÔNG TIN CÁ NHÂN</h2><button type="button" class="button button-dark">Lưu thay đổi</button></div>
                 <div class="profile-fields">
-                    <label>Họ và tên<input value="Nguyễn Minh Tuấn"></label>
-                    <label>Số điện thoại<input value="0901 234 567"></label>
-                    <label>Email<input value="minhtuan@gmail.com"></label>
+                    <label>Họ và tên<input value="<?= htmlspecialchars($_SESSION['user']['full_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"></label>
+                    <label>Số điện thoại<input value="<?= htmlspecialchars($_SESSION['user']['phone'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"></label>
+                    <label>Email<input value="<?= htmlspecialchars($_SESSION['user']['email'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"></label>
                 </div>
                 <p class="profile-note">Thông tin của bạn chỉ được dùng để xác nhận lịch hẹn.</p>
             </section>

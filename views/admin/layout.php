@@ -26,7 +26,9 @@
                 <small>CHI NHÁNH QUẬN 1</small>
                 <strong>Minh Khang</strong>
                 <span>Master barber</span>
-                <a href="<?= BASE_URL ?>?act=login">Đăng xuất</a>
+                <form action="<?= BASE_URL ?>?act=logout" method="post">
+                    <button type="submit">Đăng xuất</button>
+                </form>
             </div>
         <?php else: ?>
             <div class="admin-sidebar-menu">
@@ -50,6 +52,9 @@
                 <strong>Quản trị viên</strong>
                 <span>admin@polystyle.vn</span>
                 <a href="<?= BASE_URL ?>?act=home">Về website</a>
+                <form action="<?= BASE_URL ?>?act=logout" method="post">
+                    <button type="submit">Đăng xuất</button>
+                </form>
             </div>
         <?php endif; ?>
     </aside>

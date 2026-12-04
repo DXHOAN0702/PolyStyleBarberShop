@@ -10,7 +10,8 @@
 .admin-profile small { margin: 0 0 8px; }
 .admin-profile strong { font: 700 15px var(--display); margin-bottom: 3px; }
 .admin-profile span { color: #aaa9a4; font-size: 8px; margin-bottom: 12px; }
-.admin-profile a { color: #aaa9a4; font-size: 9px; border-top: 1px solid #3a3a37; padding-top: 12px; }
+.admin-profile a, .admin-profile form { color: #aaa9a4; font-size: 9px; border-top: 1px solid #3a3a37; padding-top: 12px; }
+.admin-profile form button { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .admin-main { grid-column: 2; min-width: 0; }
 .admin-topbar { height: 62px; display: flex; justify-content: space-between; align-items: center; padding: 0 36px; border-bottom: 1px solid var(--line); background: white; font-size: 9px; text-transform: uppercase; }
 .admin-topbar span { color: #77766f; text-transform: none; }

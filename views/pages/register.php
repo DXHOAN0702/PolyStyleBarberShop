@@ -19,27 +19,32 @@
             <p class="eyebrow">Bắt đầu hành trình của bạn</p>
             <h2>Tạo tài khoản</h2>
             <p class="auth-intro">Điền thông tin bên dưới để đăng ký thành viên.</p>
-            <form class="auth-form">
+            <?php foreach (getFlashMessages() as $flash): ?>
+                <p class="auth-intro" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>">
+                    <?= htmlspecialchars($flash['message'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
+                </p>
+            <?php endforeach; ?>
+            <form class="auth-form" action="<?= BASE_URL ?>?act=register" method="post">
                 <label for="register-name">Họ và tên</label>
-                <input id="register-name" name="name" type="text" placeholder="Tên của bạn" autocomplete="name">
+                <input id="register-name" name="full_name" type="text" placeholder="Tên của bạn" autocomplete="name" required>
                 <label for="register-email">Email</label>
                 <input id="register-email" name="email" type="email" placeholder="name@example.com" autocomplete="email">
                 <label for="register-phone">Số điện thoại</label>
-                <input id="register-phone" name="phone" type="tel" placeholder="09xx xxx xxx" autocomplete="tel">
+                <input id="register-phone" name="phone" type="tel" placeholder="09xx xxx xxx" autocomplete="tel" required>
                 <div class="auth-fields-row">
                     <div>
                         <label for="register-password">Mật khẩu</label>
-                        <input id="register-password" name="password" type="password" placeholder="Tối thiểu 8 ký tự" autocomplete="new-password">
+                        <input id="register-password" name="password" type="password" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password" minlength="6" required>
                     </div>
                     <div>
                         <label for="register-confirm">Nhập lại mật khẩu</label>
-                        <input id="register-confirm" name="confirm_password" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
+                        <input id="register-confirm" name="confirm_password" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password" minlength="6" required>
                     </div>
                 </div>
                 <label class="checkbox-label terms-label"><input type="checkbox" name="terms"> <span>Tôi đồng ý với <a href="#terms">Điều khoản sử dụng</a> và chính sách bảo mật.</span></label>
-                <button class="button button-dark auth-submit" type="button">Tạo tài khoản <span>→</span></button>
+                <button class="button button-dark auth-submit" type="submit">Tạo tài khoản <span>→</span></button>
             </form>
-            <p class="auth-switch">Đã có tài khoản? <a href="<?= BASE_URL ?>?act=account">Đăng nhập</a></p>
+            <p class="auth-switch">Đã có tài khoản? <a href="<?= BASE_URL ?>?act=login">Đăng nhập</a></p>
             <a class="auth-back" href="<?= BASE_URL ?>?act=home">← Quay lại trang chủ</a>
         </div>
     </div>

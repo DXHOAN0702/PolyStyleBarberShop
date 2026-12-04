@@ -6,9 +6,12 @@ require_once './commons/function.php'; // Hàm hỗ trợ
 
 require_once './controllers/SiteController.php';
 require_once './controllers/AdminController.php';
+require_once './controllers/AuthController.php';
+require_once './middleware/AuthMiddleware.php';
 
 $controller = new SiteController();
 $adminController = new AdminController();
+$authMiddleware = new AuthMiddleware();
 $act = $_GET['act'] ?? 'home';
 
 switch ($act) {
@@ -25,13 +28,25 @@ switch ($act) {
         $controller->styles();
         break;
     case 'account':
+        $authMiddleware->requireLogin();
         $controller->account();
         break;
     case 'login':
-        $controller->login();
+        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            (new AuthController())->login();
+        } else {
+            $controller->login();
+        }
         break;
     case 'register':
-        $controller->register();
+        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            (new AuthController())->register();
+        } else {
+            $controller->register();
+        }
+        break;
+    case 'logout':
+        (new AuthController())->logout();
         break;
     case 'booking-service':
         $controller->bookingService();
@@ -46,27 +61,35 @@ switch ($act) {
         $controller->bookingPayment();
         break;
     case 'staff-appointments':
+        $authMiddleware->requireRole(['staff', 'admin']);
         $adminController->staffAppointments();
         break;
     case 'staff-income':
+        $authMiddleware->requireRole(['staff', 'admin']);
         $adminController->staffIncome();
         break;
     case 'admin-overview':
+        $authMiddleware->requireRole(['admin']);
         $adminController->overview();
         break;
     case 'admin-appointments':
+        $authMiddleware->requireRole(['admin']);
         $adminController->appointments();
         break;
     case 'admin-services':
+        $authMiddleware->requireRole(['admin']);
         $adminController->services();
         break;
     case 'admin-staff':
+        $authMiddleware->requireRole(['admin']);
         $adminController->staff();
         break;
     case 'admin-customers':
+        $authMiddleware->requireRole(['admin']);
         $adminController->customers();
         break;
     case 'admin-revenue':
+        $authMiddleware->requireRole(['admin']);
         $adminController->revenue();
         break;
     case 'home':
