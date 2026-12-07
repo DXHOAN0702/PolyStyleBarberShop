@@ -7,6 +7,7 @@ require_once './commons/function.php'; // Hàm hỗ trợ
 require_once './controllers/SiteController.php';
 require_once './controllers/AdminController.php';
 require_once './controllers/AuthController.php';
+require_once './controllers/CatalogController.php';
 require_once './middleware/AuthMiddleware.php';
 
 $controller = new SiteController();
@@ -15,6 +16,18 @@ $authMiddleware = new AuthMiddleware();
 $act = $_GET['act'] ?? 'home';
 
 switch ($act) {
+    case 'getLocations':
+        (new CatalogController())->getLocations();
+        break;
+    case 'getServices':
+        (new CatalogController())->getServices();
+        break;
+    case 'getStaff':
+        (new CatalogController())->getStaff();
+        break;
+    case 'getBookingInitData':
+        (new CatalogController())->getBookingInitData();
+        break;
     case 'services':
         $controller->services();
         break;
