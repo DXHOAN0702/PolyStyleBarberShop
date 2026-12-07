@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../models/LocationModel.php';
 require_once __DIR__ . '/../models/ServiceModel.php';
 require_once __DIR__ . '/../models/StaffModel.php';
+require_once __DIR__ . '/../models/AvailabilityModel.php';
 require_once __DIR__ . '/../helpers/response.php';
 
 class CatalogController
@@ -10,6 +11,7 @@ class CatalogController
     private LocationModel $locationModel;
     private ServiceModel $serviceModel;
     private StaffModel $staffModel;
+    private AvailabilityModel $availabilityModel;
 
     /**
      * Khởi tạo các model danh mục và dùng chung kết nối cơ sở dữ liệu.
@@ -17,12 +19,19 @@ class CatalogController
     public function __construct(
         ?LocationModel $locationModel = null,
         ?ServiceModel $serviceModel = null,
-        ?StaffModel $staffModel = null
+        ?StaffModel $staffModel = null,
+        ?AvailabilityModel $availabilityModel = null
     ) {
-        if ($locationModel !== null && $serviceModel !== null && $staffModel !== null) {
+        if (
+            $locationModel !== null
+            && $serviceModel !== null
+            && $staffModel !== null
+            && $availabilityModel !== null
+        ) {
             $this->locationModel = $locationModel;
             $this->serviceModel = $serviceModel;
             $this->staffModel = $staffModel;
+            $this->availabilityModel = $availabilityModel;
             return;
         }
 
@@ -30,6 +39,7 @@ class CatalogController
         $this->locationModel = $locationModel ?? new LocationModel($pdo);
         $this->serviceModel = $serviceModel ?? new ServiceModel($pdo);
         $this->staffModel = $staffModel ?? new StaffModel($pdo);
+        $this->availabilityModel = $availabilityModel ?? new AvailabilityModel($pdo);
     }
 
     /**
@@ -71,6 +81,67 @@ class CatalogController
             'services' => $this->serviceModel->getActiveServices($serviceIds),
             'staff' => $this->staffModel->getActiveStaff($locationId, $serviceId),
         ]);
+    }
+
+    /**
+     * Kiểm tra dữ liệu đặt lịch và trả về các khung giờ còn trống.
+     */
+    public function getAvailableSlots(): void
+    {
+        try {
+            $input = array_merge($_GET, readInput());
+        } catch (InvalidArgumentException $exception) {
+            jsonError($exception->getMessage(), 400);
+        }
+
+        $errors = [];
+        foreach (['location_id', 'staff_id'] as $field) {
+            if (!isPositiveInteger($input[$field] ?? null)) {
+                $errors[$field] = $field . ' phải là số nguyên dương.';
+            }
+        }
+
+        $appointmentDate = $input['appointment_date'] ?? null;
+        if (!isValidDateYmd($appointmentDate)) {
+            $errors['appointment_date'] = 'Ngày hẹn phải đúng định dạng Y-m-d.';
+        }
+
+        $serviceIds = $input['service_ids'] ?? null;
+        if (is_string($serviceIds)) {
+            $serviceIds = explode(',', $serviceIds);
+        }
+
+        if (!is_array($serviceIds) || $serviceIds === []) {
+            $errors['service_ids'] = 'Vui lòng chọn ít nhất một dịch vụ.';
+        } else {
+            $validatedIds = [];
+            foreach ($serviceIds as $serviceId) {
+                if (!isPositiveInteger($serviceId)) {
+                    $errors['service_ids'] = 'Mỗi service_id phải là số nguyên dương.';
+                    break;
+                }
+
+                $validatedIds[] = (int) $serviceId;
+            }
+            $serviceIds = array_values(array_unique($validatedIds));
+        }
+
+        if ($errors !== []) {
+            jsonError('Dữ liệu đặt lịch không hợp lệ.', 422, $errors);
+        }
+
+        try {
+            $data = $this->availabilityModel->getAvailableSlots(
+                (int) $input['location_id'],
+                (int) $input['staff_id'],
+                $appointmentDate,
+                $serviceIds
+            );
+        } catch (InvalidArgumentException $exception) {
+            jsonError($exception->getMessage(), 422);
+        }
+
+        jsonSuccess($data);
     }
 
     /**

@@ -28,6 +28,9 @@ switch ($act) {
     case 'getBookingInitData':
         (new CatalogController())->getBookingInitData();
         break;
+    case 'getAvailableSlots':
+        (new CatalogController())->getAvailableSlots();
+        break;
     case 'services':
         $controller->services();
         break;
