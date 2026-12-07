@@ -8,6 +8,7 @@ require_once './controllers/SiteController.php';
 require_once './controllers/AdminController.php';
 require_once './controllers/AuthController.php';
 require_once './controllers/CatalogController.php';
+require_once './controllers/AppointmentController.php';
 require_once './middleware/AuthMiddleware.php';
 
 $controller = new SiteController();
@@ -30,6 +31,15 @@ switch ($act) {
         break;
     case 'getAvailableSlots':
         (new CatalogController())->getAvailableSlots();
+        break;
+    case 'createBooking':
+        (new AppointmentController())->createBooking();
+        break;
+    case 'getAppointments':
+        (new AppointmentController())->getAppointments();
+        break;
+    case 'cancelAppointment':
+        (new AppointmentController())->cancelAppointment();
         break;
     case 'services':
         $controller->services();
