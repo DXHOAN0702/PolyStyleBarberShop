@@ -1,26 +1,60 @@
+<?php
+/** @var array<int, array{id: int|string, name: string}> $branches */
+/** @var array<int, array{staff_id: int|string, location_id: int|string, full_name: string, title: string, bio: string|null, experience_years: int|string, rating_avg: int|float|string, rating_count: int|string, avatar_url: string|null}> $barbers */
+/** @var int|null $selectedLocationId */
+?>
 <section class="page-section page-wrap">
     <div class="page-heading">
         <p class="eyebrow">Poly Style Barber / Đội ngũ</p>
         <h1>Gặp người giữ chất riêng.</h1>
-        <p>Tay nghề vững vàng, gu thẩm mỹ tinh tế. Chọn người thợ hiểu bạn.</p>
+        <p>Danh sách nhân viên đang hoạt động được cập nhật trực tiếp từ hệ thống.</p>
     </div>
-    <div class="barber-toolbar">
-        <label class="select-wrap"><span class="visually-hidden">Lọc theo chi nhánh</span>
-            <select aria-label="Lọc theo chi nhánh"><option>Tất cả chi nhánh</option><option>Quận 1</option><option>Quận 3</option><option>Bình Thạnh</option></select>
+    <form class="barber-toolbar" method="get" action="<?= BASE_URL ?>">
+        <input type="hidden" name="act" value="barbers">
+        <label class="select-wrap">
+            <span class="visually-hidden">Lọc theo chi nhánh</span>
+            <select name="location_id" aria-label="Lọc theo chi nhánh">
+                <option value="">Tất cả chi nhánh</option>
+                <?php foreach ($branches as $branch): ?>
+                    <option value="<?= (int) $branch['id'] ?>" <?= $selectedLocationId === (int) $branch['id'] ? 'selected' : '' ?>><?= htmlspecialchars($branch['name'], ENT_QUOTES, 'UTF-8') ?></option>
+                <?php endforeach; ?>
+            </select>
         </label>
-        <span>03 barber · Luôn sẵn sàng cho bạn</span>
-    </div>
+        <button type="submit" class="button button-outline">Lọc</button>
+        <span><?= number_format(count($barbers)) ?> nhân viên đang hoạt động</span>
+    </form>
     <div class="barber-grid">
-        <?php foreach ($barbers as $barber): ?>
-            <article class="barber-card">
-                <img src="https://images.unsplash.com/<?= htmlspecialchars($barber['image'], ENT_QUOTES, 'UTF-8') ?>?auto=format&fit=crop&w=900&q=85" alt="Thợ cắt tóc <?= htmlspecialchars($barber['name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
-                <div class="barber-info">
-                    <p class="eyebrow"><?= htmlspecialchars($barber['title'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <h2><?= htmlspecialchars($barber['name'], ENT_QUOTES, 'UTF-8') ?></h2>
-                    <p><?= htmlspecialchars($barber['experience'], ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars($barber['specialty'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <div class="barber-meta"><span>★ 4,9 · Chi nhánh Quận 1</span><a href="mailto:polystyle@gmail.com?subject=Đặt%20lịch%20với%20<?= rawurlencode($barber['name']) ?>">Đặt lịch với thợ →</a></div>
-                </div>
-            </article>
-        <?php endforeach; ?>
+        <?php if ($barbers === []): ?>
+            <p class="empty-state">Không có nhân viên đang hoạt động tại chi nhánh này.</p>
+        <?php else: ?>
+            <?php foreach ($barbers as $barber): ?>
+                <?php
+                $barberLocation = null;
+                foreach ($branches as $branch) {
+                    if ((int) $branch['id'] === (int) $barber['location_id']) {
+                        $barberLocation = $branch;
+                        break;
+                    }
+                }
+                $rating = (float) $barber['rating_avg'];
+                ?>
+                <article class="barber-card">
+                    <?php if (!empty($barber['avatar_url'])): ?>
+                        <img src="<?= htmlspecialchars($barber['avatar_url'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($barber['full_name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                    <?php else: ?>
+                        <div class="barber-avatar-placeholder" aria-hidden="true">POLY STYLE</div>
+                    <?php endif; ?>
+                    <div class="barber-info">
+                        <p class="eyebrow"><?= htmlspecialchars($barber['title'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <h2><?= htmlspecialchars($barber['full_name'], ENT_QUOTES, 'UTF-8') ?></h2>
+                        <p><?= (int) $barber['experience_years'] ?> năm kinh nghiệm<?= !empty($barber['bio']) ? ' · ' . htmlspecialchars($barber['bio'], ENT_QUOTES, 'UTF-8') : '' ?></p>
+                        <div class="barber-meta">
+                            <span><?= $rating > 0 ? '★ ' . number_format($rating, 1, ',', '.') . ' · ' . number_format((int) $barber['rating_count']) . ' đánh giá' : 'Chưa có đánh giá' ?> · <?= htmlspecialchars($barberLocation['name'] ?? 'Chi nhánh', ENT_QUOTES, 'UTF-8') ?></span>
+                            <a href="<?= BASE_URL ?>?act=booking-service&amp;location_id=<?= (int) $barber['location_id'] ?>">Đặt lịch →</a>
+                        </div>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        <?php endif; ?>
     </div>
 </section>

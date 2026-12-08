@@ -22,6 +22,8 @@ function sendJsonResponse(array $payload, int $statusCode = 200): void
 
 /**
  * Trả về JSON thành công rồi kết thúc request.
+ *
+ * @return never
  */
 function jsonSuccess(mixed $data = null, string $message = 'Thành công', int $statusCode = 200): void
 {
@@ -36,6 +38,8 @@ function jsonSuccess(mixed $data = null, string $message = 'Thành công', int $
 
 /**
  * Trả về JSON lỗi rồi kết thúc request.
+ *
+ * @return never
  */
 function jsonError(string $message, int $statusCode = 400, mixed $errors = null): void
 {
@@ -123,6 +127,8 @@ function getFlashMessages(): array
 
 /**
  * Chuyển hướng nội bộ sau khi lưu flash message.
+ *
+ * @return never
  */
 function redirectWithFlash(string $url, string $type, string $message, int $statusCode = 303): void
 {

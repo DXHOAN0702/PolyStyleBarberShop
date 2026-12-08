@@ -1,19 +1,115 @@
+<?php
+/** @var array<int, array{staff_id: int|string, full_name: string, phone: string, email: string|null, status: string, location_id: int|string, title: string, bio: string|null, experience_years: int|string, commission_rate: int|float|string, is_active: int|string, service_ids: array<int, int>}> $staffProfiles */
+/** @var array<int, array{id: int|string, name: string, is_active: int|string}> $locations */
+/** @var array<int, array{id: int|string, name: string, is_active: int|string}> $services */
+$activeStaffCount = count(array_filter(
+    $staffProfiles,
+    static fn(array $staff): bool => (int) $staff['is_active'] === 1 && $staff['status'] === 'active'
+));
+?>
 <section class="admin-content">
-    <header class="admin-heading"><h1>ĐỘI NGŨ POLY STYLE</h1><p>Quản lý nhân sự, chuyên môn và hiệu suất làm việc.</p></header>
-    <div class="admin-toolbar"><input placeholder="Tìm theo tên nhân viên hoặc chuyên môn..."><select><option>Tất cả chi nhánh</option></select><button class="dark">+ Thêm nhân viên</button></div>
-    <div class="management-filter"><strong>12 nhân viên</strong><span>· 10 đang làm việc</span><span>· 2 nghỉ hằng này</span></div>
+    <header class="admin-heading"><h1>ĐỘI NGŨ POLY STYLE</h1><p>Quản lý tài khoản, chuyên môn và phân công chi nhánh.</p></header>
+    <details class="admin-panel editor-panel">
+        <summary>+ Thêm nhân viên</summary>
+        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-staff" data-method="POST" class="admin-form-grid">
+            <label>Họ tên <input name="full_name" maxlength="100" required></label>
+            <label>Số điện thoại <input name="phone" type="tel" required></label>
+            <label>Email <input name="email" type="email"></label>
+            <label>Mật khẩu <input name="password" type="password" minlength="6" required></label>
+            <label>Chi nhánh
+                <select name="location_id" required>
+                    <?php foreach ($locations as $location): ?>
+                        <?php if ((int) $location['is_active'] === 1): ?><option value="<?= (int) $location['id'] ?>"><?= htmlspecialchars($location['name'], ENT_QUOTES, 'UTF-8') ?></option><?php endif; ?>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label>Chức danh <input name="title" maxlength="50" required></label>
+            <label>Số năm kinh nghiệm <input name="experience_years" type="number" min="0" step="1" value="0" required></label>
+            <label>Hoa hồng (%) <input name="commission_rate" type="number" min="0" max="100" step="0.01" value="0" required></label>
+            <label>Tài khoản <select name="status"><option value="active">Hoạt động</option><option value="banned">Khóa</option></select></label>
+            <label>Hồ sơ <select name="is_active"><option value="1">Hoạt động</option><option value="0">Ngừng hoạt động</option></select></label>
+            <label class="wide-field">Dịch vụ được phân công
+                <select name="service_ids" multiple size="4">
+                    <?php foreach ($services as $service): ?>
+                        <?php if ((int) $service['is_active'] === 1): ?><option value="<?= (int) $service['id'] ?>"><?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?></option><?php endif; ?>
+                    <?php endforeach; ?>
+                </select>
+                <small>Giữ Ctrl hoặc Command để chọn nhiều dịch vụ.</small>
+            </label>
+            <label class="wide-field">Giới thiệu <textarea name="bio"></textarea></label>
+            <button class="dark" type="submit">Tạo nhân viên</button>
+            <small data-form-message aria-live="polite"></small>
+        </form>
+    </details>
+    <div class="management-filter"><strong><?= number_format(count($staffProfiles)) ?> nhân viên</strong><span><?= number_format($activeStaffCount) ?> đang hoạt động</span></div>
     <div class="staff-card-grid">
-        <?php foreach ($barbers as $index => $barber): ?>
-            <article>
-                <img src="https://images.unsplash.com/<?= htmlspecialchars($barber['image'], ENT_QUOTES, 'UTF-8') ?>?auto=format&fit=crop&w=600&q=85" alt="<?= htmlspecialchars($barber['name'], ENT_QUOTES, 'UTF-8') ?>">
-                <h2><?= htmlspecialchars($barber['name'], ENT_QUOTES, 'UTF-8') ?></h2>
-                <p><?= htmlspecialchars($barber['title'], ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars($barber['experience'], ENT_QUOTES, 'UTF-8') ?></p>
-                <button class="working">Đang làm việc</button>
-                <dl><div><dt>Quận 1 · 08:30 – 17:30</dt></div></dl>
-                <div class="staff-rating"><strong><?= [156,142,149][$index] ?> lịch / tháng</strong><span>★ <?= [4.9,4.8,4.9][$index] ?></span></div>
-                <div class="staff-card-actions"><button>Hồ sơ &amp; Lịch làm việc →</button></div>
-            </article>
-        <?php endforeach; ?>
+        <?php if ($staffProfiles === []): ?>
+            <p class="admin-panel empty-state">Chưa có hồ sơ nhân viên trong cơ sở dữ liệu.</p>
+        <?php else: ?>
+            <?php foreach ($staffProfiles as $staff): ?>
+                <?php
+                $isActive = (int) $staff['is_active'] === 1 && $staff['status'] === 'active';
+                $staffLocation = null;
+                foreach ($locations as $location) {
+                    if ((int) $location['id'] === (int) $staff['location_id']) {
+                        $staffLocation = $location;
+                        break;
+                    }
+                }
+                ?>
+                <article class="admin-panel staff-profile-card">
+                    <span class="state-pill <?= $isActive ? 'state-active' : '' ?>"><?= $isActive ? 'Đang hoạt động' : 'Ngừng hoạt động' ?></span>
+                    <h2><?= htmlspecialchars($staff['full_name'], ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p><?= htmlspecialchars($staff['title'], ENT_QUOTES, 'UTF-8') ?> · <?= (int) $staff['experience_years'] ?> năm kinh nghiệm</p>
+                    <p><?= htmlspecialchars($staffLocation['name'] ?? 'Chi nhánh không xác định', ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars($staff['phone'], ENT_QUOTES, 'UTF-8') ?></p>
+                    <p><?= htmlspecialchars($staff['email'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
+                    <div class="staff-rating"><strong>Hoa hồng <?= htmlspecialchars((string) $staff['commission_rate'], ENT_QUOTES, 'UTF-8') ?>%</strong><span>Tài khoản: <?= htmlspecialchars($staff['status'], ENT_QUOTES, 'UTF-8') ?></span></div>
+                    <details>
+                        <summary>Sửa hồ sơ</summary>
+                        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-staff" data-method="PUT" class="admin-form-grid">
+                            <input type="hidden" name="staff_id" value="<?= (int) $staff['staff_id'] ?>">
+                            <label>Họ tên <input name="full_name" maxlength="100" value="<?= htmlspecialchars($staff['full_name'], ENT_QUOTES, 'UTF-8') ?>" required></label>
+                            <label>Số điện thoại <input name="phone" type="tel" value="<?= htmlspecialchars($staff['phone'], ENT_QUOTES, 'UTF-8') ?>" required></label>
+                            <label>Email <input name="email" type="email" value="<?= htmlspecialchars($staff['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"></label>
+                            <label>Mật khẩu mới <input name="password" type="password" minlength="6" autocomplete="new-password"></label>
+                            <label>Chi nhánh
+                                <select name="location_id" required>
+                                    <?php foreach ($locations as $location): ?>
+                                        <?php if ((int) $location['is_active'] === 1 || (int) $location['id'] === (int) $staff['location_id']): ?>
+                                            <option value="<?= (int) $location['id'] ?>" <?= (int) $location['id'] === (int) $staff['location_id'] ? 'selected' : '' ?>><?= htmlspecialchars($location['name'], ENT_QUOTES, 'UTF-8') ?></option>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
+                                </select>
+                            </label>
+                            <label>Chức danh <input name="title" maxlength="50" value="<?= htmlspecialchars($staff['title'], ENT_QUOTES, 'UTF-8') ?>" required></label>
+                            <label>Số năm kinh nghiệm <input name="experience_years" type="number" min="0" step="1" value="<?= (int) $staff['experience_years'] ?>" required></label>
+                            <label>Hoa hồng (%) <input name="commission_rate" type="number" min="0" max="100" step="0.01" value="<?= htmlspecialchars((string) $staff['commission_rate'], ENT_QUOTES, 'UTF-8') ?>" required></label>
+                            <label>Tài khoản <select name="status"><option value="active" <?= $staff['status'] === 'active' ? 'selected' : '' ?>>Hoạt động</option><option value="banned" <?= $staff['status'] === 'banned' ? 'selected' : '' ?>>Khóa</option></select></label>
+                            <label>Hồ sơ <select name="is_active"><option value="1" <?= (int) $staff['is_active'] === 1 ? 'selected' : '' ?>>Hoạt động</option><option value="0" <?= (int) $staff['is_active'] !== 1 ? 'selected' : '' ?>>Ngừng hoạt động</option></select></label>
+                            <label class="wide-field">Dịch vụ được phân công
+                                <select name="service_ids" multiple size="4">
+                                    <?php foreach ($services as $service): ?>
+                                        <?php if ((int) $service['is_active'] === 1): ?>
+                                            <option value="<?= (int) $service['id'] ?>" <?= in_array((int) $service['id'], $staff['service_ids'], true) ? 'selected' : '' ?>><?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?></option>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
+                                </select>
+                                <small>Giữ Ctrl hoặc Command để chọn nhiều dịch vụ.</small>
+                            </label>
+                            <label class="wide-field">Giới thiệu <textarea name="bio"><?= htmlspecialchars($staff['bio'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea></label>
+                            <button class="dark" type="submit">Lưu hồ sơ</button>
+                            <small data-form-message aria-live="polite"></small>
+                        </form>
+                        <?php if ($isActive): ?>
+                            <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-staff" data-method="DELETE" class="delete-form" data-confirm="Ngừng hoạt động nhân viên này?">
+                                <input type="hidden" name="staff_id" value="<?= (int) $staff['staff_id'] ?>">
+                                <button type="submit" class="danger-button">Ngừng hoạt động</button>
+                                <small data-form-message aria-live="polite"></small>
+                            </form>
+                        <?php endif; ?>
+                    </details>
+                </article>
+            <?php endforeach; ?>
+        <?php endif; ?>
     </div>
-    <div class="admin-pagination"><span>Hiển thị 3/12 nhân viên</span><div>← 1 2 3 4 →</div></div>
 </section>

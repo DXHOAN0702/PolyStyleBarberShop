@@ -1,3 +1,6 @@
+<?php
+/** @var array<int, array{category: string, name: string, detail: string, image: string}> $styles */
+?>
 <section class="page-section page-wrap styles-section">
     <div class="page-heading">
         <p class="eyebrow">Poly Style Barber / Mẫu tóc</p>

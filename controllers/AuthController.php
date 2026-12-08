@@ -223,6 +223,7 @@ class AuthController
         return $this->model;
     }
 
+    /** @return never */
     private function respond(
         bool $success,
         string $message,

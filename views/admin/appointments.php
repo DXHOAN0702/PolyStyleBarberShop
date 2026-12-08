@@ -1,14 +1,85 @@
+<?php
+/** @var array<int, array{id: int|string, name: string}> $locations */
+/** @var array<int, array{staff_id: int|string, is_active: int|string, status: string, full_name: string, location_id: int|string}> $staffProfiles */
+/** @var array<int, array{appointment_id: int|string, appointment_date: string, start_time: string, services: array<int, array{name: string|null}>, customer_name: string|null, customer_phone: string|null, staff_name: string, location_name: string, status: string, location_id: int|string, staff_id: int|string}> $appointments */
+/** @var array{location_id?: string, staff_id?: string, appointment_date?: string, status?: string} $filters */
+$statusLabels = [
+    'pending' => 'Chờ xác nhận',
+    'confirmed' => 'Đã xác nhận',
+    'in_progress' => 'Đang thực hiện',
+    'completed' => 'Hoàn tất',
+    'cancelled' => 'Đã hủy',
+    'no_show' => 'Khách không đến',
+];
+?>
 <section class="admin-content">
-    <header class="admin-heading"><h1>QUẢN LÝ LỊCH HẸN</h1><p>Theo dõi, xác nhận và sắp xếp lịch hẹn trên toàn hệ thống.</p></header>
-    <div class="admin-toolbar"><input placeholder="Tìm tên, số điện thoại hoặc mã lịch hẹn..."><select><option>Tất cả chi nhánh</option><option>Quận 1</option><option>Quận 3</option></select><button class="dark">+ Tạo lịch hẹn</button></div>
-    <div class="admin-tabs management-tabs"><button class="active">Tất cả (48)</button><button>Chờ xác nhận (6)</button><button>Đã xác nhận (9)</button><button>Hoàn tất (32)</button><button>Đã hủy (2)</button></div>
+    <header class="admin-heading"><h1>QUẢN LÝ LỊCH HẸN</h1><p>Theo dõi, cập nhật trạng thái và phân công nhân viên.</p></header>
+    <form class="admin-toolbar filter-toolbar" method="get" action="<?= BASE_URL ?>">
+        <input type="hidden" name="act" value="admin-appointments">
+        <label>Chi nhánh
+            <select name="location_id">
+                <option value="">Tất cả chi nhánh</option>
+                <?php foreach ($locations as $location): ?>
+                    <option value="<?= (int) $location['id'] ?>" <?= (string) ($filters['location_id'] ?? '') === (string) $location['id'] ? 'selected' : '' ?>><?= htmlspecialchars($location['name'], ENT_QUOTES, 'UTF-8') ?></option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <label>Nhân viên
+            <select name="staff_id">
+                <option value="">Tất cả nhân viên</option>
+                <?php foreach ($staffProfiles as $staff): ?>
+                    <?php if ((int) $staff['is_active'] === 1 && $staff['status'] === 'active'): ?>
+                        <option value="<?= (int) $staff['staff_id'] ?>" <?= (string) ($filters['staff_id'] ?? '') === (string) $staff['staff_id'] ? 'selected' : '' ?>><?= htmlspecialchars($staff['full_name'], ENT_QUOTES, 'UTF-8') ?></option>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <label>Ngày <input type="date" name="appointment_date" value="<?= htmlspecialchars($filters['appointment_date'] ?? '', ENT_QUOTES, 'UTF-8') ?>"></label>
+        <label>Trạng thái
+            <select name="status">
+                <option value="">Tất cả trạng thái</option>
+                <?php foreach ($statusLabels as $status => $label): ?>
+                    <option value="<?= $status ?>" <?= ($filters['status'] ?? '') === $status ? 'selected' : '' ?>><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <button class="dark" type="submit">Lọc lịch</button>
+    </form>
     <section class="admin-panel table-panel">
-        <div class="admin-table appointment-table"><div class="thead"><span>GIỜ HẸN</span><span>KHÁCH HÀNG</span><span>DỊCH VỤ</span><span>BARBER</span><span>TRẠNG THÁI</span><span></span></div>
-        <?php foreach ([['15:00','Trần Hoàng Long','Combo Gentleman','Minh Khang','Đã xác nhận'],['15:30','Nguyễn Quốc Bảo','Cắt tóc nam','Hoàng Nam','Đã xác nhận'],['16:00','Phạm Anh Duy','Uốn tạo kiểu','Đức Anh','Chờ xác nhận'],['16:30','Lê Đức Huy','Cắt tóc nam','Minh Khang','Chờ xác nhận'],['13:30','Phạm Anh Quân','Cắt tóc nam','Hoàng Hải','Hoàn tất'],['11:00','Võ Thành Đạt','Uốn tạo kiểu','Minh Khang','Hoàn tất']] as $row): ?>
-            <div><span><?= $row[0] ?></span><span><?= $row[1] ?></span><span><?= $row[2] ?></span><span><?= $row[3] ?></span><span><?= $row[4] ?></span><button>Xem →</button></div>
-        <?php endforeach; ?>
+        <div class="admin-table appointment-table">
+            <div class="thead"><span>NGÀY / GIỜ</span><span>KHÁCH HÀNG</span><span>DỊCH VỤ</span><span>BARBER / CHI NHÁNH</span><span>TRẠNG THÁI</span><span>CẬP NHẬT</span></div>
+            <?php if ($appointments === []): ?>
+                <div class="empty-state">Không có lịch hẹn phù hợp với bộ lọc.</div>
+            <?php else: ?>
+                <?php foreach ($appointments as $appointment): ?>
+                    <?php $serviceNames = array_column($appointment['services'], 'name'); ?>
+                    <div class="appointment-admin-row">
+                        <span><?= htmlspecialchars(date('d/m/Y', strtotime($appointment['appointment_date'])) . ' · ' . substr($appointment['start_time'], 0, 5), ENT_QUOTES, 'UTF-8') ?></span>
+                        <span><?= htmlspecialchars($appointment['customer_name'] ?? 'Khách vãng lai', ENT_QUOTES, 'UTF-8') ?><small><?= htmlspecialchars($appointment['customer_phone'] ?? '', ENT_QUOTES, 'UTF-8') ?></small></span>
+                        <span><?= htmlspecialchars(implode(', ', $serviceNames) ?: '—', ENT_QUOTES, 'UTF-8') ?></span>
+                        <span><?= htmlspecialchars($appointment['staff_name'], ENT_QUOTES, 'UTF-8') ?><small><?= htmlspecialchars($appointment['location_name'], ENT_QUOTES, 'UTF-8') ?></small></span>
+                        <span><?= htmlspecialchars($statusLabels[$appointment['status']] ?? $appointment['status'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-update-appointment" data-method="POST" class="appointment-update-form">
+                            <input type="hidden" name="appointment_id" value="<?= (int) $appointment['appointment_id'] ?>">
+                            <select name="status" aria-label="Trạng thái">
+                                <?php foreach ($statusLabels as $status => $label): ?>
+                                    <option value="<?= $status ?>" <?= $appointment['status'] === $status ? 'selected' : '' ?>><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <select name="staff_id" aria-label="Nhân viên phụ trách">
+                                <?php foreach ($staffProfiles as $staff): ?>
+                                    <?php if ((int) $staff['is_active'] === 1 && $staff['status'] === 'active' && (int) $staff['location_id'] === (int) $appointment['location_id']): ?>
+                                        <option value="<?= (int) $staff['staff_id'] ?>" <?= (int) $appointment['staff_id'] === (int) $staff['staff_id'] ? 'selected' : '' ?>><?= htmlspecialchars($staff['full_name'], ENT_QUOTES, 'UTF-8') ?></option>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+                            </select>
+                            <button type="submit">Lưu</button>
+                            <small data-form-message aria-live="polite"></small>
+                        </form>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </div>
-        <div class="admin-pagination"><span>Hiển thị 6 kết quả</span><div>← 1 2 3 →</div></div>
+        <div class="admin-pagination"><span><?= number_format(count($appointments)) ?> lịch hẹn</span></div>
     </section>
-    <div class="admin-notice">20/11/2026 · Hôm nay có 6 lịch đang chờ xác nhận. Xử lý sớm để khách hàng không chờ.</div>
 </section>

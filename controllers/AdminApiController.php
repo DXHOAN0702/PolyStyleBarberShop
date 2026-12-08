@@ -1,0 +1,175 @@
+<?php
+
+require_once __DIR__ . '/../models/AdminModel.php';
+require_once __DIR__ . '/../helpers/response.php';
+
+class AdminApiController
+{
+    private AdminModel $model;
+
+    /**
+     * Khởi tạo controller API quản trị.
+     */
+    public function __construct(?AdminModel $model = null)
+    {
+        $this->model = $model ?? new AdminModel();
+    }
+
+    /**
+     * Xử lý CRUD chi nhánh.
+     */
+    public function locations(): void
+    {
+        $this->handleCrud('locations');
+    }
+
+    /**
+     * Xử lý CRUD dịch vụ.
+     */
+    public function services(): void
+    {
+        $this->handleCrud('services');
+    }
+
+    /**
+     * Xử lý CRUD mã khuyến mãi.
+     */
+    public function promotions(): void
+    {
+        $this->handleCrud('promotions');
+    }
+
+    /**
+     * Tạo, cập nhật hoặc ngừng hoạt động hồ sơ staff.
+     */
+    public function staff(): void
+    {
+        $this->handleCrud('staff');
+    }
+
+    /**
+     * Lấy danh sách lịch hẹn theo chi nhánh, thợ, ngày và trạng thái.
+     */
+    public function appointments(): void
+    {
+        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+            jsonError('Phương thức không được hỗ trợ.', 405);
+        }
+
+        try {
+            jsonSuccess($this->model->getAppointments($_GET));
+        } catch (InvalidArgumentException $exception) {
+            jsonError($exception->getMessage(), 422);
+        }
+    }
+
+    /**
+     * Đổi trạng thái hoặc phân công lại lịch hẹn.
+     */
+    public function updateAppointment(): void
+    {
+        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            jsonError('Phương thức không được hỗ trợ.', 405);
+        }
+
+        $input = $this->readRequestData();
+        try {
+            jsonSuccess($this->model->updateAppointment($input), 'Đã cập nhật lịch hẹn.');
+        } catch (InvalidArgumentException $exception) {
+            jsonError($exception->getMessage(), 422);
+        }
+    }
+
+    /**
+     * Trả về thống kê tổng quan khu vực quản trị.
+     */
+    public function overviewStats(): void
+    {
+        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+            jsonError('Phương thức không được hỗ trợ.', 405);
+        }
+
+        jsonSuccess($this->model->getOverviewStats());
+    }
+
+    /**
+     * Điều phối thao tác đọc, tạo, sửa và xóa cho resource quản trị.
+     */
+    private function handleCrud(string $resource): void
+    {
+        $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+        try {
+            if ($method === 'GET') {
+                $data = match ($resource) {
+                    'locations' => $this->model->getLocations(),
+                    'services' => $this->model->getServices(),
+                    'promotions' => $this->model->getPromotions(),
+                    'staff' => $this->model->getStaff(),
+                    default => throw new LogicException('Resource quản trị không được hỗ trợ.'),
+                };
+                jsonSuccess($data);
+            }
+
+            if (in_array($method, ['POST', 'PUT', 'PATCH'], true)) {
+                $input = $this->readRequestData();
+                $data = match ($resource) {
+                    'locations' => ['id' => $this->model->saveLocation($input)],
+                    'services' => ['id' => $this->model->saveService($input)],
+                    'promotions' => ['id' => $this->model->savePromotion($input)],
+                    'staff' => $this->model->saveStaff($input),
+                    default => throw new LogicException('Resource quản trị không được hỗ trợ.'),
+                };
+                jsonSuccess($data, 'Đã lưu dữ liệu.', $method === 'POST' ? 201 : 200);
+            }
+
+            if ($method === 'DELETE') {
+                $input = array_merge($_GET, $this->readRequestData());
+                $idField = $resource === 'staff' ? 'staff_id' : 'id';
+                if (!isPositiveInteger($input[$idField] ?? null)) {
+                    jsonError($idField . ' phải là số nguyên dương.', 422);
+                }
+
+                $id = (int) $input[$idField];
+                switch ($resource) {
+                    case 'locations':
+                        $this->model->deleteLocation($id);
+                        break;
+                    case 'services':
+                        $this->model->deleteService($id);
+                        break;
+                    case 'promotions':
+                        $this->model->deletePromotion($id);
+                        break;
+                    case 'staff':
+                        $this->model->deleteStaff($id);
+                        break;
+                }
+                jsonSuccess(['id' => $id], 'Đã xóa hoặc ngừng hoạt động dữ liệu.');
+            }
+
+            jsonError('Phương thức không được hỗ trợ.', 405);
+        } catch (InvalidArgumentException $exception) {
+            jsonError($exception->getMessage(), 422);
+        } catch (PDOException $exception) {
+            $errorInfo = $exception->errorInfo ?? [];
+            if (($errorInfo[0] ?? null) === '23000') {
+                jsonError('Không thể lưu hoặc xóa dữ liệu do trùng lặp hoặc đang được tham chiếu.', 409);
+            }
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * Đọc JSON body hoặc form body và ghép với query parameters.
+     */
+    private function readRequestData(): array
+    {
+        try {
+            return array_merge($_GET, readInput());
+        } catch (InvalidArgumentException $exception) {
+            jsonError($exception->getMessage(), 400);
+            exit;
+        }
+    }
+}

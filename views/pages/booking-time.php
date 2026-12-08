@@ -1,35 +1,41 @@
-<section class="booking-page page-wrap">
+<?php
+$today = new DateTimeImmutable('today', new DateTimeZone('Asia/Ho_Chi_Minh'));
+$weekdayLabels = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+?>
+<section class="booking-page page-wrap" data-booking-flow data-booking-step="time" data-catalog-url="<?= BASE_URL ?>?act=getBookingInitData" data-availability-url="<?= BASE_URL ?>?act=getAvailableSlots">
     <div class="booking-breadcrumb">ĐẶT LỊCH TRỰC TUYẾN / BƯỚC 3 TRÊN 4</div>
-    <header class="booking-heading"><h1>CHỌN NGÀY &amp; GIỜ</h1><p>Dành một chút thời gian cho chính mình.</p></header>
+    <header class="booking-heading"><h1>CHỌN NGÀY &amp; GIỜ</h1><p>Khung giờ hiển thị theo lịch làm việc và lịch hẹn thực tế.</p></header>
     <div class="booking-steps">
         <div class="booking-step done"><span>✓</span><b>Dịch vụ</b></div>
         <div class="booking-step done"><span>✓</span><b>Thợ cắt tóc</b></div>
         <div class="booking-step active"><span>3</span><b>Ngày &amp; Giờ</b></div>
-        <div class="booking-step"><span>4</span><b>Thanh toán</b></div>
+        <div class="booking-step"><span>4</span><b>Xác nhận</b></div>
     </div>
     <div class="booking-layout">
         <div class="booking-main time-main">
-            <div class="calendar-head"><h2>Tháng 11, 2026</h2><div><button type="button" aria-label="Tháng trước">←</button><button type="button" aria-label="Tháng sau">→</button></div></div>
+            <div class="calendar-head"><h2>7 ngày tiếp theo</h2></div>
             <div class="date-strip">
-                <?php
-                $dates = [['T6','20'],['T7','21'],['CN','22'],['T2','23'],['T3','24'],['T4','25'],['T5','26']];
-                foreach ($dates as $i => $date): ?>
-                    <button class="date-choice <?= $i === 1 ? 'selected' : '' ?>" type="button" data-date="<?= $date[0] ?>, 21/11/2026"><span><?= $date[0] ?></span><b><?= $date[1] ?></b></button>
-                <?php endforeach; ?>
+                <?php for ($offset = 0; $offset < 7; $offset++): ?>
+                    <?php $date = $today->modify('+' . $offset . ' days'); ?>
+                    <button class="date-choice" type="button" data-date="<?= $date->format('Y-m-d') ?>">
+                        <span><?= $weekdayLabels[(int) $date->format('w')] ?></span>
+                        <b><?= $date->format('d') ?></b>
+                    </button>
+                <?php endfor; ?>
             </div>
             <h2 class="calendar-service-name">Khung giờ còn trống</h2>
-            <p class="booking-muted">Thời lượng dịch vụ: 30 phút · Thứ Bảy, 21/11/2026</p>
-            <div class="time-grid" data-time-grid>
-                <?php foreach (['08:30','09:00','09:30','10:00','10:30','11:00','13:00','13:30','14:00','14:30','15:00','15:30'] as $i => $time): ?>
-                    <button class="time-choice <?= $i === 3 ? 'selected' : '' ?> <?= in_array($i, [1,5,10], true) ? 'unavailable' : '' ?>" type="button" <?= in_array($i, [1,5,10], true) ? 'disabled' : '' ?> data-time="<?= $time ?>"><?= $time ?></button>
-                <?php endforeach; ?>
+            <p class="booking-muted" data-booking-duration>Chọn ngày để xem khung giờ khả dụng.</p>
+            <div class="time-grid" data-time-grid aria-live="polite">
+                <p class="empty-state">Đang tải khung giờ...</p>
             </div>
+            <p class="time-reason" data-time-reason role="status"></p>
             <div class="time-legend"><span><i class="selected-dot"></i> Đang chọn</span><span><i></i> Còn trống</span><span><i class="busy-dot"></i> Đã kín lịch</span></div>
         </div>
         <?php include __DIR__ . '/booking-summary.php'; ?>
     </div>
+    <p class="booking-flow-message" data-booking-message role="status" aria-live="polite"></p>
     <div class="booking-bottom">
         <a class="booking-back" href="<?= BASE_URL ?>?act=booking-barber">← Quay lại</a>
-        <a class="button button-dark booking-next" href="<?= BASE_URL ?>?act=booking-payment">Tiếp tục: Thanh toán <span>→</span></a>
+        <a class="button button-dark booking-next" data-booking-next href="<?= BASE_URL ?>?act=booking-payment">Tiếp tục: Xác nhận <span>→</span></a>
     </div>
 </section>

@@ -1,5 +1,9 @@
 <?php
+require_once __DIR__ . '/../../helpers/session.php';
+startSecureSession();
+
 $currentPage = $_GET['act'] ?? 'home';
+$isAdmin = isset($_SESSION['user']['role']) && $_SESSION['user']['role'] === 'admin';
 $navigation = [
     'home' => 'Trang chủ',
     'services' => 'Dịch vụ',
@@ -22,6 +26,9 @@ $navigation = [
                 <a class="<?= $currentPage === $route ? 'active' : '' ?>" href="<?= BASE_URL ?>?act=<?= $route ?>"><?= $label ?></a>
             <?php endforeach; ?>
             <a class="account-link <?= in_array($currentPage, ['account', 'register'], true) ? 'active' : '' ?>" href="<?= BASE_URL ?>?act=account">Tài khoản</a>
+            <?php if ($isAdmin): ?>
+                <a class="button button-dark nav-admin-link" href="<?= BASE_URL ?>?act=admin-overview">Quay về trang quản lý <span>→</span></a>
+            <?php endif; ?>
             <a class="button button-dark nav-booking" href="<?= BASE_URL ?>?act=booking-service">Đặt lịch ngay <span>→</span></a>
         </nav>
     </div>

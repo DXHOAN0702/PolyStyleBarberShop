@@ -7,13 +7,24 @@
             </a>
             <p>CHỈN CHU DIỆN MẠO.<br>TỰ TIN CHẤT RIÊNG.</p>
         </div>
-        <div>
-            <h3>Thời gian làm việc</h3>
-            <p>Thứ 2 – Thứ 6: 08:30 – 21:00<br>Thứ 7 – Chủ nhật: 08:00 – 21:30</p>
+        <div class="footer-locations">
+            <h3>Chi nhánh &amp; giờ hoạt động</h3>
+            <?php if ($footerBranches === []): ?>
+                <p>Hiện chưa có chi nhánh đang hoạt động.</p>
+            <?php else: ?>
+                <?php foreach ($footerBranches as $branch): ?>
+                    <p>
+                        <strong><?= htmlspecialchars($branch['name'], ENT_QUOTES, 'UTF-8') ?></strong><br>
+                        <?= htmlspecialchars($branch['address'], ENT_QUOTES, 'UTF-8') ?><br>
+                        <?= htmlspecialchars(substr($branch['open_time'], 0, 5), ENT_QUOTES, 'UTF-8') ?> – <?= htmlspecialchars(substr($branch['close_time'], 0, 5), ENT_QUOTES, 'UTF-8') ?>
+                        <?php if (!empty($branch['phone'])): ?><br><a href="tel:<?= htmlspecialchars($branch['phone'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($branch['phone'], ENT_QUOTES, 'UTF-8') ?></a><?php endif; ?>
+                    </p>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </div>
         <div>
             <h3>Liên hệ</h3>
-            <p>polystyle@gmail.com<br>Hotline: 1900 xxxx<br>Hệ thống salon tại TP.HCM</p>
+            <p>polystyle@gmail.com<br>Liên hệ trực tiếp chi nhánh để được hỗ trợ.</p>
         </div>
         <div>
             <h3>Kết nối</h3>
@@ -21,7 +32,7 @@
         </div>
     </div>
     <div class="footer-bottom page-wrap">
-        <span>© 2026 POLY STYLE BARBER. All rights reserved.</span>
+        <span>© <?= date('Y') ?> POLY STYLE BARBER. All rights reserved.</span>
         <span><a href="#footer">Điều khoản</a><a href="#footer">Chính sách bảo mật</a></span>
     </div>
 </footer>

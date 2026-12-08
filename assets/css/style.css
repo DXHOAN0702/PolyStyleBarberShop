@@ -7,6 +7,12 @@
     --white: #fff;
     --display: "Barlow Condensed", Impact, sans-serif;
     --body: "DM Sans", Arial, sans-serif;
+    .account-appointment { grid-template-columns: 48px minmax(0, 1fr); align-items: start; }
+    .account-appointment-meta { grid-column: 2; justify-items: start; grid-template-columns: auto auto; align-items: center; }
+    .account-appointment-meta > strong { grid-column: 1 / -1; }
+    .appointment-status { text-align: left; }
+    .branch-info-panel { padding: 20px; }
+    .branch-info-panel dl div { grid-template-columns: 85px 1fr; }
 }
 
 * { box-sizing: border-box; }
@@ -57,11 +63,20 @@ h1, .hero h1, .booking-inner h2 { font-family: var(--display); text-transform: u
 .section-heading p { color: var(--muted); font-size: 12px; margin: 0; }
 .service-teasers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .teaser-card { background: white; padding: 20px; min-height: 152px; display: flex; flex-direction: column; }
+.teaser-image { width: calc(100% + 40px); height: 130px; margin: -20px -20px 16px; object-fit: cover; filter: grayscale(1); }
 .teaser-card .eyebrow { margin-bottom: 7px; }
 .teaser-card h3 { font: 700 22px var(--display); text-transform: uppercase; margin: 0 0 7px; }
 .teaser-card p { color: var(--muted); font-size: 11px; margin: 0 0 18px; }
 .teaser-card strong { display: flex; justify-content: space-between; margin-top: auto; font-size: 13px; }
 .booking-banner { background: var(--sand); padding: 52px 0; }
+.active-promotions { padding-block: 36px; }
+.active-promotions .section-heading { margin-bottom: 14px; }
+.active-promotions .section-heading h2 { font-size: 30px; }
+.promotion-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.promotion-list article { display: grid; gap: 7px; padding: 16px; border: 1px solid var(--line); background: white; }
+.promotion-list strong { font: 700 22px var(--display); letter-spacing: .04em; }
+.promotion-list span { color: var(--muted); font-size: 11px; }
+.promotion-list small { font-size: 9px; }
 .booking-inner { display: flex; justify-content: space-between; align-items: center; gap: 30px; }
 .booking-inner h2 { font-size: 52px; margin-bottom: 16px; }
 .booking-inner p { margin-bottom: 0; color: var(--muted); font-size: 12px; }
@@ -84,6 +99,7 @@ h1, .hero h1, .booking-inner h2 { font-family: var(--display); text-transform: u
 .filter-button.selected { color: white; background: var(--ink); border-color: var(--ink); }
 .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .service-card { background: white; min-height: 174px; padding: 20px; display: flex; flex-direction: column; }
+.service-card-image { width: calc(100% + 40px); height: 170px; object-fit: cover; margin: -20px -20px 18px; filter: grayscale(1); }
 .service-card .eyebrow { margin-bottom: 8px; }
 .service-card h2 { font: 700 25px/.98 var(--display); text-transform: uppercase; margin: 0 0 8px; }
 .service-card > p:not(.eyebrow) { color: var(--muted); font-size: 11px; margin: 0 0 20px; }
@@ -97,6 +113,7 @@ h1, .hero h1, .booking-inner h2 { font-family: var(--display); text-transform: u
 .barber-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px; }
 .barber-card { background: white; }
 .barber-card > img { display: block; width: 100%; height: 225px; object-fit: cover; filter: grayscale(1); }
+.barber-avatar-placeholder { min-height: 225px; display: grid; place-items: center; background: #e8e5de; color: #77766f; font: 700 20px var(--display); letter-spacing: .12em; }
 .barber-info { padding: 17px 18px 18px; }
 .barber-info .eyebrow { margin-bottom: 6px; }
 .barber-info h2 { font: 700 26px var(--display); text-transform: uppercase; margin: 0 0 7px; }
@@ -114,6 +131,13 @@ h1, .hero h1, .booking-inner h2 { font-family: var(--display); text-transform: u
 .branch-panel { display: none; }
 .branch-panel.is-active { display: block; }
 .branch-panel img { width: 100%; height: 270px; display: block; object-fit: cover; }
+.branch-info-panel { min-height: 270px; padding: 28px; background: var(--ink); color: white; }
+.branch-info-panel h2 { font: 700 34px var(--display); text-transform: uppercase; margin: 0 0 20px; }
+.branch-info-panel dl { display: grid; gap: 14px; margin: 0 0 24px; }
+.branch-info-panel dl div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; }
+.branch-info-panel dt { color: #c4c3bf; font-size: 10px; }
+.branch-info-panel dd { margin: 0; font-size: 11px; }
+.branch-info-panel a:not(.button) { color: white; text-decoration: underline; }
 .branch-caption { background: var(--ink); color: white; padding: 17px 20px; }
 .branch-caption h2 { font: 700 24px var(--display); text-transform: uppercase; margin: 0 0 7px; }
 .branch-caption p { color: #c4c3bf; font-size: 11px; margin: 0; }
@@ -167,6 +191,7 @@ h1, .hero h1, .booking-inner h2 { font-family: var(--display); text-transform: u
     .stats-grid { grid-template-columns: repeat(2, 1fr); padding-block: 15px; }
     .branch-layout { gap: 18px; }
     .barber-card > img { height: 190px; }
+    .barber-avatar-placeholder { min-height: 190px; }
     .barber-meta { flex-direction: column; align-items: flex-start; }
 }
 @media (max-width: 640px) {
@@ -178,6 +203,7 @@ h1, .hero h1, .booking-inner h2 { font-family: var(--display); text-transform: u
     .main-nav > a:not(.button) { padding: 12px 4px; font-size: 13px; }
     .main-nav > a.active:after { display: none; }
     .account-link { display: block; }
+    .nav-admin-link { margin-top: 8px; align-self: flex-start; }
     .nav-booking { margin-top: 8px; align-self: flex-start; }
     .hero { display: flex; flex-direction: column; }
     .hero-copy { padding: 54px 24px 38px; }
@@ -264,11 +290,14 @@ h1, .hero h1, .booking-inner h2 { font-family: var(--display); text-transform: u
 .booking-bottom { min-height: 70px; display: grid; grid-template-columns: 1fr 310px; align-items: center; border-bottom: 1px solid var(--line); margin-top: 18px; }
 .booking-back { color: #77766f; font-size: 11px; }
 .booking-next { width: 310px; }
+.booking-flow-message, .time-reason { min-height: 18px; margin: 10px 0 0; color: #8b3a31; font-size: 11px; }
+.booking-flow-message:empty, .time-reason:empty { display: none; }
 .booking-muted { color: var(--muted); font-size: 12px; margin: -5px 0 20px; }
 .booking-barber-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .booking-barber-card { position: relative; border: 1px solid var(--line); background: white; padding: 9px 9px 12px; text-align: left; color: var(--ink); cursor: pointer; min-width: 0; }
 .booking-barber-card.selected { border-color: #aaa79f; background: #efede7; }
 .booking-barber-card img { display: block; width: 100%; height: 150px; object-fit: cover; filter: grayscale(1); margin-bottom: 12px; }
+.booking-barber-card .barber-avatar-placeholder { min-height: 150px; margin-bottom: 12px; }
 .booking-barber-card strong { display: block; font: 700 20px var(--display); text-transform: uppercase; }
 .booking-barber-card small { display: block; color: var(--muted); font-size: 9px; margin-top: 5px; }
 .barber-choice-radio { position: absolute; left: 16px; top: 16px; z-index: 2; width: 15px; height: 15px; border-radius: 50%; border: 1px solid white; background: white; }
@@ -299,6 +328,17 @@ h1, .hero h1, .booking-inner h2 { font-family: var(--display); text-transform: u
 .payment-fields input, .payment-fields textarea { width: 100%; height: 44px; border: 1px solid var(--line); background: white; padding: 0 12px; color: var(--ink); font: 12px var(--body); }
 .payment-fields label:last-child { grid-column: 1 / -1; }
 .payment-fields textarea { height: 68px; padding-top: 12px; resize: vertical; }
+.booking-confirm-form { display: grid; gap: 12px; }
+.booking-confirm-form .payment-fields { margin-bottom: 4px; }
+.booking-confirm-form .payment-fields input { min-height: 44px; }
+.booking-wide-field { display: grid; gap: 7px; color: #77766f; font-size: 10px; }
+.booking-wide-field input, .booking-wide-field textarea { width: 100%; min-height: 44px; border: 1px solid var(--line); background: white; padding: 10px 12px; color: var(--ink); font: 12px var(--body); }
+.booking-wide-field textarea { min-height: 76px; resize: vertical; }
+.booking-account-note { padding: 12px; background: #f7f6f3; font-size: 11px; }
+.booking-submit { justify-self: start; cursor: pointer; }
+.booking-submit:disabled { opacity: .6; cursor: wait; }
+.booking-confirm-form .payment-method-title { margin-bottom: 0; }
+.booking-complete .booking-flow-message { color: #35613b; }
 .payment-method-title { margin-top: 24px !important; }
 .payment-method { width: 100%; min-height: 84px; border: 1px solid var(--line); background: white; display: grid; grid-template-columns: 18px 1fr; gap: 9px; align-items: start; text-align: left; padding: 16px 14px; color: var(--ink); }
 .payment-method > span:last-child { display: grid; gap: 7px; }
@@ -344,6 +384,26 @@ h1, .hero h1, .booking-inner h2 { font-family: var(--display); text-transform: u
 .appointment-history b { font-size: 9px; }
 .appointment-history strong { font-size: 10px; }
 .appointment-history em { color: #77766f; font-style: normal; text-align: right; }
+.empty-state { color: var(--muted); font-size: 12px; line-height: 1.5; padding: 18px 0; }
+.empty-state a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.account-sidebar nav form { margin: 0; }
+.account-sidebar nav form button { width: 100%; cursor: pointer; }
+.account-sidebar a.selected { background: #eae6dd; }
+.account-appointment-list { display: grid; }
+.account-appointment { display: grid; grid-template-columns: 62px minmax(0, 1fr) 120px; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid #f0efeb; }
+.account-appointment-date { display: grid; justify-items: center; color: var(--muted); }
+.account-appointment-date b { color: var(--ink); font: 700 25px var(--display); }
+.account-appointment-date span { font-size: 9px; }
+.account-appointment-details { display: grid; gap: 6px; min-width: 0; }
+.account-appointment-details strong { font: 700 18px var(--display); text-transform: uppercase; }
+.account-appointment-details small { color: var(--muted); font-size: 9px; line-height: 1.5; }
+.account-appointment-meta { display: grid; justify-items: end; gap: 7px; }
+.account-appointment-meta > strong { font-size: 11px; }
+.appointment-status { color: var(--muted); font-size: 9px; text-align: right; }
+.appointment-status.status-completed { color: #35613b; }
+.cancel-appointment-button { border: 0; background: transparent; padding: 3px 0; color: #8b3a31; cursor: pointer; font-size: 9px; text-decoration: underline; }
+.cancel-appointment-button:disabled { opacity: .6; }
+.account-appointment[hidden] { display: none; }
 
 @media (max-width: 900px) {
     .booking-layout { grid-template-columns: 1fr 280px; gap: 16px; }
@@ -352,6 +412,7 @@ h1, .hero h1, .booking-inner h2 { font-family: var(--display); text-transform: u
     .booking-bottom { grid-template-columns: 1fr 280px; }
     .booking-next { width: 280px; }
     .booking-barber-card img { height: 120px; }
+    .booking-barber-card .barber-avatar-placeholder { min-height: 120px; }
     .account-layout { grid-template-columns: 180px 1fr; }
     .profile-fields { grid-template-columns: 1fr 1fr; }
     .profile-fields label:last-child { grid-column: 1 / -1; }
@@ -369,6 +430,7 @@ h1, .hero h1, .booking-inner h2 { font-family: var(--display); text-transform: u
     .booking-next { width: auto; padding-inline: 13px; }
     .booking-barber-grid { grid-template-columns: 1fr; }
     .booking-barber-card img { height: 220px; }
+    .booking-barber-card .barber-avatar-placeholder { min-height: 220px; }
     .date-strip { gap: 4px; }
     .date-choice { height: 64px; }
     .time-grid { grid-template-columns: repeat(3, 1fr); }

@@ -9,6 +9,8 @@ require_once './controllers/AdminController.php';
 require_once './controllers/AuthController.php';
 require_once './controllers/CatalogController.php';
 require_once './controllers/AppointmentController.php';
+require_once './controllers/StaffPortalController.php';
+require_once './controllers/AdminApiController.php';
 require_once './middleware/AuthMiddleware.php';
 
 $controller = new SiteController();
@@ -40,6 +42,58 @@ switch ($act) {
         break;
     case 'cancelAppointment':
         (new AppointmentController())->cancelAppointment();
+        break;
+    case 'staff-api-appointments':
+        $authMiddleware->requireRole(['staff']);
+        (new StaffPortalController())->appointments();
+        break;
+    case 'staff-api-update-status':
+        $authMiddleware->requireRole(['staff']);
+        (new StaffPortalController())->updateAppointmentStatus();
+        break;
+    case 'staff-api-stats':
+        $authMiddleware->requireRole(['staff']);
+        (new StaffPortalController())->stats();
+        break;
+    case 'staff-api-schedules':
+        $authMiddleware->requireRole(['staff']);
+        (new StaffPortalController())->schedules();
+        break;
+    case 'staff-api-save-weekly-schedule':
+        $authMiddleware->requireRole(['staff']);
+        (new StaffPortalController())->saveWeeklySchedule();
+        break;
+    case 'staff-api-save-daily-schedule':
+        $authMiddleware->requireRole(['staff']);
+        (new StaffPortalController())->saveDailySchedule();
+        break;
+    case 'admin-api-locations':
+        $authMiddleware->requireRole(['admin']);
+        (new AdminApiController())->locations();
+        break;
+    case 'admin-api-services':
+        $authMiddleware->requireRole(['admin']);
+        (new AdminApiController())->services();
+        break;
+    case 'admin-api-promotions':
+        $authMiddleware->requireRole(['admin']);
+        (new AdminApiController())->promotions();
+        break;
+    case 'admin-api-staff':
+        $authMiddleware->requireRole(['admin']);
+        (new AdminApiController())->staff();
+        break;
+    case 'admin-api-appointments':
+        $authMiddleware->requireRole(['admin']);
+        (new AdminApiController())->appointments();
+        break;
+    case 'admin-api-update-appointment':
+        $authMiddleware->requireRole(['admin']);
+        (new AdminApiController())->updateAppointment();
+        break;
+    case 'admin-api-overview-stats':
+        $authMiddleware->requireRole(['admin']);
+        (new AdminApiController())->overviewStats();
         break;
     case 'services':
         $controller->services();
@@ -87,11 +141,11 @@ switch ($act) {
         $controller->bookingPayment();
         break;
     case 'staff-appointments':
-        $authMiddleware->requireRole(['staff', 'admin']);
+        $authMiddleware->requireRole(['staff']);
         $adminController->staffAppointments();
         break;
     case 'staff-income':
-        $authMiddleware->requireRole(['staff', 'admin']);
+        $authMiddleware->requireRole(['staff']);
         $adminController->staffIncome();
         break;
     case 'admin-overview':
@@ -102,9 +156,17 @@ switch ($act) {
         $authMiddleware->requireRole(['admin']);
         $adminController->appointments();
         break;
+    case 'admin-locations':
+        $authMiddleware->requireRole(['admin']);
+        $adminController->locations();
+        break;
     case 'admin-services':
         $authMiddleware->requireRole(['admin']);
         $adminController->services();
+        break;
+    case 'admin-promotions':
+        $authMiddleware->requireRole(['admin']);
+        $adminController->promotions();
         break;
     case 'admin-staff':
         $authMiddleware->requireRole(['admin']);

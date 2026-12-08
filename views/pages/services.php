@@ -1,23 +1,30 @@
+<?php
+/** @var array<int, array{id: int|string, name: string, description: string|null, price: int|float|string, duration_minutes: int|string, image_url: string|null}> $services */
+?>
 <section class="page-section page-wrap">
     <div class="page-heading">
         <p class="eyebrow">Poly Style Barber / Dịch vụ</p>
         <h1>Chăm chút từng chi tiết.</h1>
         <p>Dịch vụ dành riêng cho phái mạnh. Giá minh bạch, trải nghiệm trọn vẹn.</p>
     </div>
-    <div class="filters" data-filter-group="service">
-        <button class="filter-button selected" type="button" data-filter="all">Tất cả dịch vụ</button>
-        <button class="filter-button" type="button" data-filter="Cắt & Tạo kiểu">Cắt & Tạo kiểu</button>
-        <button class="filter-button" type="button" data-filter="Chăm sóc">Chăm sóc</button>
-        <button class="filter-button" type="button" data-filter="Uốn & Nhuộm">Uốn & Nhuộm</button>
-    </div>
     <div class="service-grid" id="services-list">
-        <?php foreach ($services as $index => $service): ?>
-            <article class="service-card filter-item" data-category="<?= htmlspecialchars($service['category'], ENT_QUOTES, 'UTF-8') ?>">
-                <p class="eyebrow">0<?= $index + 1 ?> / <?= htmlspecialchars($service['duration'], ENT_QUOTES, 'UTF-8') ?></p>
-                <h2><?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?></h2>
-                <p><?= htmlspecialchars($service['detail'], ENT_QUOTES, 'UTF-8') ?></p>
-                <div class="service-card-bottom"><strong><?= htmlspecialchars($service['price'], ENT_QUOTES, 'UTF-8') ?></strong><a class="button button-dark" href="mailto:polystyle@gmail.com?subject=Đặt%20lịch%20<?= rawurlencode($service['name']) ?>">Đặt lịch →</a></div>
-            </article>
-        <?php endforeach; ?>
+        <?php if ($services === []): ?>
+            <p class="empty-state">Hiện chưa có dịch vụ đang hoạt động. Vui lòng quay lại sau.</p>
+        <?php else: ?>
+            <?php foreach ($services as $index => $service): ?>
+                <article class="service-card">
+                    <?php if (!empty($service['image_url'])): ?>
+                        <img class="service-card-image" src="<?= htmlspecialchars($service['image_url'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                    <?php endif; ?>
+                    <p class="eyebrow">DỊCH VỤ <?= str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) ?> / <?= (int) $service['duration_minutes'] ?> PHÚT</p>
+                    <h2><?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p><?= htmlspecialchars($service['description'] ?? 'Liên hệ để biết thêm chi tiết.', ENT_QUOTES, 'UTF-8') ?></p>
+                    <div class="service-card-bottom">
+                        <strong><?= number_format((float) $service['price'], 0, ',', '.') ?>đ</strong>
+                        <a class="button button-dark" href="<?= BASE_URL ?>?act=booking-service&amp;service_id=<?= (int) $service['id'] ?>">Đặt dịch vụ →</a>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        <?php endif; ?>
     </div>
 </section>

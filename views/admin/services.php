@@ -1,14 +1,56 @@
+<?php
+/** @var array<int, array{id: int|string, name: string, description: string|null, price: int|float|string, duration_minutes: int|string, image_url: string|null, is_active: int|string}> $services */
+?>
 <section class="admin-content">
-    <header class="admin-heading"><h1>DỊCH VỤ &amp; BẢNG GIÁ</h1><p>Chuẩn hóa dịch vụ và giá bán tại mọi chi nhánh.</p></header>
-    <div class="admin-toolbar"><input placeholder="Tìm kiếm dịch vụ..."><select><option>Tất cả chi nhánh</option></select><button class="dark">+ Thêm dịch vụ</button></div>
-    <div class="management-filter"><select><option>Tất cả nhóm dịch vụ</option></select><span>Đã dịch vụ đang kinh doanh</span></div>
-    <section class="admin-panel table-panel">
-        <div class="admin-table service-table"><div class="thead"><span>TÊN DỊCH VỤ</span><span>NHÓM DỊCH VỤ</span><span>THỜI LƯỢNG</span><span>GIÁ BÁN</span><span>TRẠNG THÁI</span><span></span></div>
-        <?php foreach ($services as $service): ?>
-            <div><span><?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?></span><span><?= htmlspecialchars($service['category'], ENT_QUOTES, 'UTF-8') ?></span><span><?= htmlspecialchars($service['duration'], ENT_QUOTES, 'UTF-8') ?></span><span><?= htmlspecialchars($service['price'], ENT_QUOTES, 'UTF-8') ?></span><span>Đang áp dụng</span><button>Sửa →</button></div>
-        <?php endforeach; ?>
-        </div>
-        <div class="admin-pagination"><span>Hiển thị 6 kết quả</span><div>← 1 2 3 →</div></div>
-    </section>
-    <div class="admin-notice">Giá dịch vụ được đồng bộ trên website và áp dụng tại cả 3 chi nhánh.</div>
+    <header class="admin-heading"><h1>DỊCH VỤ &amp; BẢNG GIÁ</h1><p>Quản lý dịch vụ đang hiển thị và giá đặt lịch.</p></header>
+    <details class="admin-panel editor-panel">
+        <summary>+ Thêm dịch vụ</summary>
+        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-services" data-method="POST" class="admin-form-grid">
+            <label>Tên dịch vụ <input name="name" maxlength="100" required></label>
+            <label>Giá (đ) <input name="price" type="number" min="0" step="1" required></label>
+            <label>Thời lượng (phút) <input name="duration_minutes" type="number" min="1" step="1" required></label>
+            <label>Ảnh URL <input name="image_url" maxlength="255"></label>
+            <label class="wide-field">Mô tả <textarea name="description"></textarea></label>
+            <label>Trạng thái <select name="is_active"><option value="1">Đang hoạt động</option><option value="0">Ngừng hoạt động</option></select></label>
+            <button class="dark" type="submit">Tạo dịch vụ</button>
+            <small data-form-message aria-live="polite"></small>
+        </form>
+    </details>
+    <div class="catalog-list">
+        <?php if ($services === []): ?>
+            <p class="admin-panel empty-state">Chưa có dịch vụ trong cơ sở dữ liệu.</p>
+        <?php else: ?>
+            <?php foreach ($services as $service): ?>
+                <article class="admin-panel catalog-item">
+                    <div class="catalog-item-heading">
+                        <div>
+                            <h2><?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?></h2>
+                            <p><?= htmlspecialchars($service['description'] ?? 'Chưa có mô tả', ENT_QUOTES, 'UTF-8') ?></p>
+                        </div>
+                        <strong><?= number_format((float) $service['price'], 0, ',', '.') ?>đ · <?= (int) $service['duration_minutes'] ?> phút</strong>
+                    </div>
+                    <span class="state-pill <?= (int) $service['is_active'] === 1 ? 'state-active' : '' ?>"><?= (int) $service['is_active'] === 1 ? 'Đang hoạt động' : 'Ngừng hoạt động' ?></span>
+                    <details>
+                        <summary>Sửa dịch vụ</summary>
+                        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-services" data-method="PUT" class="admin-form-grid">
+                            <input type="hidden" name="id" value="<?= (int) $service['id'] ?>">
+                            <label>Tên dịch vụ <input name="name" maxlength="100" value="<?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" required></label>
+                            <label>Giá (đ) <input name="price" type="number" min="0" step="1" value="<?= (int) $service['price'] ?>" required></label>
+                            <label>Thời lượng (phút) <input name="duration_minutes" type="number" min="1" step="1" value="<?= (int) $service['duration_minutes'] ?>" required></label>
+                            <label>Ảnh URL <input name="image_url" maxlength="255" value="<?= htmlspecialchars($service['image_url'] ?? '', ENT_QUOTES, 'UTF-8') ?>"></label>
+                            <label class="wide-field">Mô tả <textarea name="description"><?= htmlspecialchars($service['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea></label>
+                            <label>Trạng thái <select name="is_active"><option value="1" <?= (int) $service['is_active'] === 1 ? 'selected' : '' ?>>Đang hoạt động</option><option value="0" <?= (int) $service['is_active'] !== 1 ? 'selected' : '' ?>>Ngừng hoạt động</option></select></label>
+                            <button class="dark" type="submit">Lưu thay đổi</button>
+                            <small data-form-message aria-live="polite"></small>
+                        </form>
+                        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-services" data-method="DELETE" class="delete-form" data-confirm="Xóa dịch vụ này?">
+                            <input type="hidden" name="id" value="<?= (int) $service['id'] ?>">
+                            <button type="submit" class="danger-button">Xóa dịch vụ</button>
+                            <small data-form-message aria-live="polite"></small>
+                        </form>
+                    </details>
+                </article>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </div>
 </section>

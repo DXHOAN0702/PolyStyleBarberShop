@@ -1,4 +1,9 @@
-<!DOCTYPE html>
+<?php
+/** @var string $pageTitle */
+/** @var string $adminRole */
+/** @var array<string, mixed> $currentUser */
+/** @var string $content */
+?><!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -23,9 +28,9 @@
                 <a class="<?= ($_GET['act'] ?? '') === 'staff-income' ? 'active' : '' ?>" href="<?= BASE_URL ?>?act=staff-income">Lịch làm việc &amp; Thu nhập</a>
             </div>
             <div class="admin-profile">
-                <small>CHI NHÁNH QUẬN 1</small>
-                <strong>Minh Khang</strong>
-                <span>Master barber</span>
+                <small>NHÂN VIÊN · CHI NHÁNH #<?= (int) ($currentUser['location_id'] ?? 0) ?></small>
+                <strong><?= htmlspecialchars($currentUser['full_name'] ?? 'Nhân viên', ENT_QUOTES, 'UTF-8') ?></strong>
+                <span><?= htmlspecialchars($currentUser['phone'] ?? '', ENT_QUOTES, 'UTF-8') ?></span>
                 <form action="<?= BASE_URL ?>?act=logout" method="post">
                     <button type="submit">Đăng xuất</button>
                 </form>
@@ -37,10 +42,12 @@
                 $links = [
                     'admin-overview' => '01 · Tổng quan',
                     'admin-appointments' => '02 · Lịch hẹn',
-                    'admin-services' => '03 · Dịch vụ &amp; Giá',
-                    'admin-staff' => '04 · Nhân sự',
-                    'admin-customers' => '05 · Khách hàng',
-                    'admin-revenue' => '06 · Báo cáo doanh thu',
+                    'admin-locations' => '03 · Chi nhánh',
+                    'admin-services' => '04 · Dịch vụ &amp; Giá',
+                    'admin-promotions' => '05 · Khuyến mãi',
+                    'admin-staff' => '06 · Nhân sự',
+                    'admin-customers' => '07 · Khách hàng',
+                    'admin-revenue' => '08 · Báo cáo doanh thu',
                 ];
                 foreach ($links as $route => $label):
                 ?>
@@ -48,9 +55,9 @@
                 <?php endforeach; ?>
             </div>
             <div class="admin-profile">
-                <small>03 CHI NHÁNH ĐANG HOẠT ĐỘNG</small>
-                <strong>Quản trị viên</strong>
-                <span>admin@polystyle.vn</span>
+                <small>QUẢN TRỊ VIÊN</small>
+                <strong><?= htmlspecialchars($currentUser['full_name'] ?? 'Admin', ENT_QUOTES, 'UTF-8') ?></strong>
+                <span><?= htmlspecialchars($currentUser['email'] ?? '', ENT_QUOTES, 'UTF-8') ?></span>
                 <a href="<?= BASE_URL ?>?act=home">Về website</a>
                 <form action="<?= BASE_URL ?>?act=logout" method="post">
                     <button type="submit">Đăng xuất</button>
@@ -61,9 +68,10 @@
     <main class="admin-main">
         <header class="admin-topbar">
             <div><?= $adminRole === 'staff' ? 'NHÂN VIÊN' : 'QUẢN TRỊ' ?> / <?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></div>
-            <span>Thứ Sáu, 20 tháng 11, 2026</span>
+            <span><?= (new DateTimeImmutable('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('d/m/Y') ?></span>
         </header>
         <?= $content ?>
     </main>
+    <script src="<?= BASE_URL ?>assets/js/admin.js"></script>
 </body>
 </html>
