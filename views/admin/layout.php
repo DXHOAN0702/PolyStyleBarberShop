@@ -74,6 +74,6 @@
         </header>
         <?= $content ?>
     </main>
-    <script src="<?= BASE_URL ?>assets/js/admin.js"></script>
+    <script src="<?= BASE_URL ?>assets/js/admin.js?v=<?= filemtime(__DIR__ . '/../../assets/js/admin.js') ?>"></script>
 </body>
 </html>
