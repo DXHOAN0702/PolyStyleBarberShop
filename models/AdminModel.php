@@ -267,6 +267,7 @@ class AdminModel
                 u.full_name,
                 u.phone,
                 u.email,
+                u.avatar_url,
                 u.status,
                 sp.location_id,
                 sp.title,
@@ -341,6 +342,7 @@ class AdminModel
         $fullName = $this->requiredText($data, 'full_name', 100);
         $phone = $this->normalizePhone($data['phone'] ?? null);
         $email = $this->optionalEmail($data['email'] ?? null);
+        $avatarUrl = $this->optionalText($data, 'avatar_url', 255);
         $locationId = $this->positiveInteger($data['location_id'] ?? null, 'location_id');
         $title = $this->requiredText($data, 'title', 50);
         $bio = $this->optionalText($data, 'bio');
@@ -380,14 +382,15 @@ class AdminModel
                 }
 
                 $userStatement = $this->pdo->prepare(
-                    "INSERT INTO users (full_name, phone, email, password_hash, role, status)
-                     VALUES (:full_name, :phone, :email, :password_hash, 'staff', :status)"
+                    "INSERT INTO users (full_name, phone, email, password_hash, avatar_url, role, status)
+                     VALUES (:full_name, :phone, :email, :password_hash, :avatar_url, 'staff', :status)"
                 );
                 $userStatement->execute([
                     'full_name' => $fullName,
                     'phone' => $phone,
                     'email' => $email,
                     'password_hash' => $passwordHash,
+                    'avatar_url' => $avatarUrl,
                     'status' => $status,
                 ]);
                 $userId = (int) $this->pdo->lastInsertId();
@@ -424,11 +427,13 @@ class AdminModel
                 }
 
                 $userSql = 'UPDATE users
-                            SET full_name = :full_name, phone = :phone, email = :email, status = :status';
+                            SET full_name = :full_name, phone = :phone, email = :email,
+                                avatar_url = :avatar_url, status = :status';
                 $userParameters = [
                     'full_name' => $fullName,
                     'phone' => $phone,
                     'email' => $email,
+                    'avatar_url' => $avatarUrl,
                     'status' => $status,
                     'user_id' => $userId,
                 ];

@@ -10,6 +10,8 @@ document.querySelectorAll('[data-api-form]').forEach(function (form) {
         var button = form.querySelector('button[type="submit"]');
         var fields = {};
         new FormData(form).forEach(function (value, key) {
+            if (value instanceof File) return;
+
             if (Object.prototype.hasOwnProperty.call(fields, key)) {
                 if (!Array.isArray(fields[key])) fields[key] = [fields[key]];
                 fields[key].push(value);
@@ -18,22 +20,44 @@ document.querySelectorAll('[data-api-form]').forEach(function (form) {
             }
         });
         form.querySelectorAll('select[multiple]').forEach(function (select) {
-            if (!Object.prototype.hasOwnProperty.call(fields, select.name)) fields[select.name] = [];
+            fields[select.name] = Array.from(select.selectedOptions).map(function (option) {
+                return option.value;
+            });
         });
         var method = form.dataset.method || 'POST';
+        var selectedFiles = Array.from(form.querySelectorAll('input[type="file"]'))
+            .filter(function (input) { return input.files && input.files.length > 0; });
 
         if (button) button.disabled = true;
         if (message) message.textContent = 'Đang lưu...';
 
         try {
-            var response = await fetch(form.dataset.endpoint, {
+            var request = {
                 method: method,
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(fields)
-            });
+                headers: { 'Accept': 'application/json' }
+            };
+            if (selectedFiles.length > 0) {
+                var body = new FormData();
+                Object.keys(fields).forEach(function (key) {
+                    var value = fields[key];
+                    if (Array.isArray(value)) {
+                        value.forEach(function (item) { body.append(key + '[]', String(item)); });
+                    } else {
+                        body.append(key, String(value));
+                    }
+                });
+                selectedFiles.forEach(function (input) {
+                    body.append(input.name, input.files[0]);
+                });
+                if (method !== 'POST') body.append('_method', method);
+                request.method = 'POST';
+                request.body = body;
+            } else {
+                request.headers['Content-Type'] = 'application/json';
+                request.body = JSON.stringify(fields);
+            }
+
+            var response = await fetch(form.dataset.endpoint, request);
             var result = await response.json();
 
             if (!response.ok || result.success !== true) {
@@ -48,5 +72,32 @@ document.querySelectorAll('[data-api-form]').forEach(function (form) {
             if (message) message.textContent = error.message || 'Không thể kết nối máy chủ.';
             if (button) button.disabled = false;
         }
+    });
+});
+
+document.querySelectorAll('[data-image-upload]').forEach(function (input) {
+    var control = input.closest('[data-image-control]');
+    var preview = control ? control.querySelector('[data-image-preview]') : null;
+    if (!preview) return;
+
+    var originalSource = preview.dataset.originalSrc || '';
+    var objectUrl = null;
+    input.addEventListener('change', function () {
+        if (objectUrl !== null) {
+            URL.revokeObjectURL(objectUrl);
+            objectUrl = null;
+        }
+
+        var file = input.files && input.files[0];
+        if (!file) {
+            preview.hidden = originalSource === '';
+            if (originalSource === '') preview.removeAttribute('src');
+            else preview.src = originalSource;
+            return;
+        }
+
+        objectUrl = URL.createObjectURL(file);
+        preview.src = objectUrl;
+        preview.hidden = false;
     });
 });

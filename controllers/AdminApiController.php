@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../models/AdminModel.php';
 require_once __DIR__ . '/../helpers/response.php';
+require_once __DIR__ . '/../helpers/media.php';
 
 class AdminApiController
 {
@@ -98,6 +99,13 @@ class AdminApiController
     private function handleCrud(string $resource): void
     {
         $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+        if (
+            $method === 'POST'
+            && in_array($_POST['_method'] ?? null, ['PUT', 'PATCH'], true)
+        ) {
+            $method = $_POST['_method'];
+        }
+
         try {
             if ($method === 'GET') {
                 $data = match ($resource) {
@@ -112,13 +120,44 @@ class AdminApiController
 
             if (in_array($method, ['POST', 'PUT', 'PATCH'], true)) {
                 $input = $this->readRequestData();
-                $data = match ($resource) {
-                    'locations' => ['id' => $this->model->saveLocation($input)],
-                    'services' => ['id' => $this->model->saveService($input)],
-                    'promotions' => ['id' => $this->model->savePromotion($input)],
-                    'staff' => $this->model->saveStaff($input),
-                    default => throw new LogicException('Resource quản trị không được hỗ trợ.'),
+                unset($input['_method']);
+                if ($resource === 'staff' && array_key_exists('service_ids_present', $input)) {
+                    $input['service_ids'] = $input['service_ids'] ?? [];
+                    unset($input['service_ids_present']);
+                }
+
+                $imageField = match ($resource) {
+                    'services' => ['image_url', 'service_image', 'services'],
+                    'staff' => ['avatar_url', 'staff_avatar', 'staff'],
+                    default => null,
                 };
+                $previousImage = $imageField === null ? null : ($input[$imageField[0]] ?? null);
+                $removeImage = $imageField !== null && ($input['remove_image'] ?? null) === '1';
+                $uploadedImage = $imageField === null
+                    ? null
+                    : storeUploadedImage($imageField[1], $imageField[2]);
+                if ($uploadedImage !== null) {
+                    $input[$imageField[0]] = $uploadedImage;
+                } elseif ($removeImage) {
+                    $input[$imageField[0]] = null;
+                }
+
+                try {
+                    $data = match ($resource) {
+                        'locations' => ['id' => $this->model->saveLocation($input)],
+                        'services' => ['id' => $this->model->saveService($input)],
+                        'promotions' => ['id' => $this->model->savePromotion($input)],
+                        'staff' => $this->model->saveStaff($input),
+                        default => throw new LogicException('Resource quản trị không được hỗ trợ.'),
+                    };
+                } catch (Throwable $exception) {
+                    deleteUploadedImage($uploadedImage, $imageField[2] ?? null);
+                    throw $exception;
+                }
+
+                if (($uploadedImage !== null || $removeImage) && is_string($previousImage)) {
+                    deleteUploadedImage($previousImage, $imageField[2]);
+                }
                 jsonSuccess($data, 'Đã lưu dữ liệu.', $method === 'POST' ? 201 : 200);
             }
 
@@ -157,6 +196,8 @@ class AdminApiController
             }
 
             throw $exception;
+        } catch (RuntimeException $exception) {
+            jsonError($exception->getMessage(), 500);
         }
     }
 

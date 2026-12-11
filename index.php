@@ -3,6 +3,7 @@
 // Require file Common
 require_once './commons/env.php'; // Khai báo biến môi trường
 require_once './commons/function.php'; // Hàm hỗ trợ
+require_once './helpers/media.php';
 
 require_once './controllers/SiteController.php';
 require_once './controllers/AdminController.php';

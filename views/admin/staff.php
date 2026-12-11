@@ -1,5 +1,5 @@
 <?php
-/** @var array<int, array{staff_id: int|string, full_name: string, phone: string, email: string|null, status: string, location_id: int|string, title: string, bio: string|null, experience_years: int|string, commission_rate: int|float|string, is_active: int|string, service_ids: array<int, int>}> $staffProfiles */
+/** @var array<int, array{staff_id: int|string, full_name: string, phone: string, email: string|null, avatar_url: string|null, status: string, location_id: int|string, title: string, bio: string|null, experience_years: int|string, commission_rate: int|float|string, is_active: int|string, service_ids: array<int, int>}> $staffProfiles */
 /** @var array<int, array{id: int|string, name: string, is_active: int|string}> $locations */
 /** @var array<int, array{id: int|string, name: string, is_active: int|string}> $services */
 $activeStaffCount = count(array_filter(
@@ -15,6 +15,12 @@ $activeStaffCount = count(array_filter(
             <label>Họ tên <input name="full_name" maxlength="100" required></label>
             <label>Số điện thoại <input name="phone" type="tel" required></label>
             <label>Email <input name="email" type="email"></label>
+            <input type="hidden" name="avatar_url" value="">
+            <div class="admin-image-control" data-image-control>
+                <img data-image-preview data-original-src="" alt="Ảnh xem trước" hidden>
+                <label>Ảnh đại diện <input data-image-upload name="staff_avatar" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                <small>JPG, PNG hoặc WebP · tối đa 5 MB</small>
+            </div>
             <label>Mật khẩu <input name="password" type="password" minlength="6" required></label>
             <label>Chi nhánh
                 <select name="location_id" required>
@@ -36,6 +42,7 @@ $activeStaffCount = count(array_filter(
                 </select>
                 <small>Giữ Ctrl hoặc Command để chọn nhiều dịch vụ.</small>
             </label>
+            <input type="hidden" name="service_ids_present" value="1">
             <label class="wide-field">Giới thiệu <textarea name="bio"></textarea></label>
             <button class="dark" type="submit">Tạo nhân viên</button>
             <small data-form-message aria-live="polite"></small>
@@ -58,6 +65,10 @@ $activeStaffCount = count(array_filter(
                 }
                 ?>
                 <article class="admin-panel staff-profile-card">
+                    <?php $staffAvatarUrl = publicMediaUrl($staff['avatar_url'] ?? null); ?>
+                    <?php if ($staffAvatarUrl !== null): ?>
+                        <img class="staff-profile-avatar" src="<?= htmlspecialchars($staffAvatarUrl, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($staff['full_name'], ENT_QUOTES, 'UTF-8') ?>">
+                    <?php endif; ?>
                     <span class="state-pill <?= $isActive ? 'state-active' : '' ?>"><?= $isActive ? 'Đang hoạt động' : 'Ngừng hoạt động' ?></span>
                     <h2><?= htmlspecialchars($staff['full_name'], ENT_QUOTES, 'UTF-8') ?></h2>
                     <p><?= htmlspecialchars($staff['title'], ENT_QUOTES, 'UTF-8') ?> · <?= (int) $staff['experience_years'] ?> năm kinh nghiệm</p>
@@ -71,6 +82,13 @@ $activeStaffCount = count(array_filter(
                             <label>Họ tên <input name="full_name" maxlength="100" value="<?= htmlspecialchars($staff['full_name'], ENT_QUOTES, 'UTF-8') ?>" required></label>
                             <label>Số điện thoại <input name="phone" type="tel" value="<?= htmlspecialchars($staff['phone'], ENT_QUOTES, 'UTF-8') ?>" required></label>
                             <label>Email <input name="email" type="email" value="<?= htmlspecialchars($staff['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"></label>
+                            <input type="hidden" name="avatar_url" value="<?= htmlspecialchars($staff['avatar_url'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                            <div class="admin-image-control" data-image-control>
+                                <img data-image-preview data-original-src="<?= htmlspecialchars($staffAvatarUrl ?? '', ENT_QUOTES, 'UTF-8') ?>" <?php if ($staffAvatarUrl !== null): ?>src="<?= htmlspecialchars($staffAvatarUrl, ENT_QUOTES, 'UTF-8') ?>"<?php endif; ?> alt="Ảnh <?= htmlspecialchars($staff['full_name'], ENT_QUOTES, 'UTF-8') ?>" <?= $staffAvatarUrl === null ? 'hidden' : '' ?>>
+                                <label>Ảnh đại diện <input data-image-upload name="staff_avatar" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                                <small>JPG, PNG hoặc WebP · tối đa 5 MB</small>
+                            </div>
+                            <label><input name="remove_image" type="checkbox" value="1"> Xóa ảnh đại diện hiện tại</label>
                             <label>Mật khẩu mới <input name="password" type="password" minlength="6" autocomplete="new-password"></label>
                             <label>Chi nhánh
                                 <select name="location_id" required>
@@ -96,6 +114,7 @@ $activeStaffCount = count(array_filter(
                                 </select>
                                 <small>Giữ Ctrl hoặc Command để chọn nhiều dịch vụ.</small>
                             </label>
+                            <input type="hidden" name="service_ids_present" value="1">
                             <label class="wide-field">Giới thiệu <textarea name="bio"><?= htmlspecialchars($staff['bio'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea></label>
                             <button class="dark" type="submit">Lưu hồ sơ</button>
                             <small data-form-message aria-live="polite"></small>

@@ -9,6 +9,11 @@
             <label>Tên dịch vụ <input name="name" maxlength="100" required></label>
             <label>Giá (đ) <input name="price" type="number" min="0" step="1" required></label>
             <label>Thời lượng (phút) <input name="duration_minutes" type="number" min="1" step="1" required></label>
+            <div class="admin-image-control" data-image-control>
+                <img data-image-preview data-original-src="" alt="Ảnh xem trước" hidden>
+                <label>Ảnh tải lên <input data-image-upload name="service_image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                <small>JPG, PNG hoặc WebP · tối đa 5 MB</small>
+            </div>
             <label>Ảnh URL <input name="image_url" maxlength="255"></label>
             <label class="wide-field">Mô tả <textarea name="description"></textarea></label>
             <label>Trạng thái <select name="is_active"><option value="1">Đang hoạt động</option><option value="0">Ngừng hoạt động</option></select></label>
@@ -37,7 +42,14 @@
                             <label>Tên dịch vụ <input name="name" maxlength="100" value="<?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" required></label>
                             <label>Giá (đ) <input name="price" type="number" min="0" step="1" value="<?= (int) $service['price'] ?>" required></label>
                             <label>Thời lượng (phút) <input name="duration_minutes" type="number" min="1" step="1" value="<?= (int) $service['duration_minutes'] ?>" required></label>
+                            <?php $serviceImageUrl = publicMediaUrl($service['image_url'] ?? null); ?>
+                            <div class="admin-image-control" data-image-control>
+                                <img data-image-preview data-original-src="<?= htmlspecialchars($serviceImageUrl ?? '', ENT_QUOTES, 'UTF-8') ?>" <?php if ($serviceImageUrl !== null): ?>src="<?= htmlspecialchars($serviceImageUrl, ENT_QUOTES, 'UTF-8') ?>"<?php endif; ?> alt="Ảnh <?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" <?= $serviceImageUrl === null ? 'hidden' : '' ?>>
+                                <label>Ảnh tải lên <input data-image-upload name="service_image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                                <small>JPG, PNG hoặc WebP · tối đa 5 MB</small>
+                            </div>
                             <label>Ảnh URL <input name="image_url" maxlength="255" value="<?= htmlspecialchars($service['image_url'] ?? '', ENT_QUOTES, 'UTF-8') ?>"></label>
+                            <label><input name="remove_image" type="checkbox" value="1"> Xóa ảnh hiện tại</label>
                             <label class="wide-field">Mô tả <textarea name="description"><?= htmlspecialchars($service['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea></label>
                             <label>Trạng thái <select name="is_active"><option value="1" <?= (int) $service['is_active'] === 1 ? 'selected' : '' ?>>Đang hoạt động</option><option value="0" <?= (int) $service['is_active'] !== 1 ? 'selected' : '' ?>>Ngừng hoạt động</option></select></label>
                             <button class="dark" type="submit">Lưu thay đổi</button>

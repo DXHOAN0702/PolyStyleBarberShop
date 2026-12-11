@@ -14,7 +14,7 @@
             <?php foreach ($services as $index => $service): ?>
                 <article class="service-card">
                     <?php if (!empty($service['image_url'])): ?>
-                        <img class="service-card-image" src="<?= htmlspecialchars($service['image_url'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                        <img class="service-card-image" src="<?= htmlspecialchars(publicMediaUrl($service['image_url']) ?? '', ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
                     <?php endif; ?>
                     <p class="eyebrow">DỊCH VỤ <?= str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) ?> / <?= (int) $service['duration_minutes'] ?> PHÚT</p>
                     <h2><?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?></h2>

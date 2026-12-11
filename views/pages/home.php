@@ -58,7 +58,7 @@ $ratingLabel = $catalogStats['rating_avg'] === null
             <?php foreach ($featuredServices as $index => $service): ?>
                 <a class="teaser-card" href="<?= BASE_URL ?>?act=booking-service&amp;service_id=<?= (int) $service['id'] ?>">
                     <?php if (!empty($service['image_url'])): ?>
-                        <img class="teaser-image" src="<?= htmlspecialchars($service['image_url'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                        <img class="teaser-image" src="<?= htmlspecialchars(publicMediaUrl($service['image_url']) ?? '', ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
                     <?php endif; ?>
                     <span class="eyebrow">0<?= $index + 1 ?></span><h3><?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?></h3>
                     <p><?= htmlspecialchars($service['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>

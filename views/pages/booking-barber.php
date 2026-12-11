@@ -28,7 +28,7 @@
                     >
                         <span class="barber-choice-radio"></span>
                         <?php if (!empty($barber['avatar_url'])): ?>
-                            <img src="<?= htmlspecialchars($barber['avatar_url'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($barber['full_name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                            <img src="<?= htmlspecialchars(publicMediaUrl($barber['avatar_url']) ?? '', ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($barber['full_name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
                         <?php else: ?>
                             <span class="barber-avatar-placeholder" aria-hidden="true">POLY STYLE</span>
                         <?php endif; ?>

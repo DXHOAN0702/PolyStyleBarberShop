@@ -40,7 +40,7 @@
                 ?>
                 <article class="barber-card">
                     <?php if (!empty($barber['avatar_url'])): ?>
-                        <img src="<?= htmlspecialchars($barber['avatar_url'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($barber['full_name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                        <img src="<?= htmlspecialchars(publicMediaUrl($barber['avatar_url']) ?? '', ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($barber['full_name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
                     <?php else: ?>
                         <div class="barber-avatar-placeholder" aria-hidden="true">POLY STYLE</div>
                     <?php endif; ?>
