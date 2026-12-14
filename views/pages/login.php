@@ -31,8 +31,8 @@
                 <label for="login-password">Mật khẩu</label>
                 <input id="login-password" name="password" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
                 <div class="auth-options">
-                    <label class="checkbox-label"><input type="checkbox" name="remember"> <span>Ghi nhớ đăng nhập</span></label>
-                    <a href="#login-password">Quên mật khẩu?</a>
+                    <label class="checkbox-label"><input type="checkbox" name="remember" value="1"> <span>Ghi nhớ đăng nhập</span></label>
+                    <span class="auth-disabled-link">Quên mật khẩu?</span>
                 </div>
                 <button class="button button-dark auth-submit" type="submit">Đăng nhập <span>→</span></button>
             </form>

@@ -7,12 +7,6 @@
     --white: #fff;
     --display: "Barlow Condensed", Impact, sans-serif;
     --body: "DM Sans", Arial, sans-serif;
-    .account-appointment { grid-template-columns: 48px minmax(0, 1fr); align-items: start; }
-    .account-appointment-meta { grid-column: 2; justify-items: start; grid-template-columns: auto auto; align-items: center; }
-    .account-appointment-meta > strong { grid-column: 1 / -1; }
-    .appointment-status { text-align: left; }
-    .branch-info-panel { padding: 20px; }
-    .branch-info-panel dl div { grid-template-columns: 85px 1fr; }
 }
 
 * { box-sizing: border-box; }
@@ -171,6 +165,7 @@ h1, .hero h1, .booking-inner h2 { font-family: var(--display); text-transform: u
 .auth-form input::placeholder { color: #aaa9a2; }
 .auth-options { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 21px; font-size: 10px; }
 .auth-options > a, .terms-label a { text-decoration: underline; text-underline-offset: 3px; }
+.auth-disabled-link { color: var(--muted); }
 .checkbox-label { display: inline-flex; align-items: flex-start; gap: 7px; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .checkbox-label input { accent-color: var(--ink); margin: 2px 0 0; }
 .auth-submit { width: 100%; border-radius: 2px; cursor: pointer; }
@@ -246,6 +241,12 @@ h1, .hero h1, .booking-inner h2 { font-family: var(--display); text-transform: u
     .auth-panel { padding: 34px 22px; }
     .auth-form-wrap > h2 { font-size: 37px; }
     .auth-fields-row { grid-template-columns: 1fr; gap: 0; }
+    .account-appointment { grid-template-columns: 48px minmax(0, 1fr); align-items: start; }
+    .account-appointment-meta { grid-column: 2; justify-items: start; grid-template-columns: auto auto; align-items: center; }
+    .account-appointment-meta > strong { grid-column: 1 / -1; }
+    .appointment-status { text-align: left; }
+    .branch-info-panel { padding: 20px; }
+    .branch-info-panel dl div { grid-template-columns: 85px 1fr; }
 }
 
 /* Booking flow */

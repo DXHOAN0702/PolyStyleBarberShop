@@ -64,6 +64,9 @@ class AuthController
         }
 
         $errors = validateInput($validationData, $rules);
+        if (!in_array($input['terms'] ?? null, ['1', 'on', 1, true], true)) {
+            $errors['terms'] = 'Bạn cần đồng ý với điều khoản sử dụng để đăng ký.';
+        }
         if ($phoneNormalizationError !== null) {
             $errors['phone'] = $phoneNormalizationError;
         }
@@ -131,6 +134,7 @@ class AuthController
             $this->respond(false, $exception->getMessage(), 400, null, ['request' => 'JSON không hợp lệ.'], 'login');
         }
 
+        $remember = in_array($input['remember'] ?? null, ['1', 'on', 1, true], true);
         $login = $input['login'] ?? null;
         if (is_string($login)) {
             $login = trim($login);
@@ -177,6 +181,7 @@ class AuthController
             'staff_profile_id' => $user['staff_profile_id'] === null ? null : (int) $user['staff_profile_id'],
             'location_id' => $user['location_id'] === null ? null : (int) $user['location_id'],
         ];
+        setRememberedSession($remember);
 
         $redirectsByRole = [
             'customer' => 'home',

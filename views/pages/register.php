@@ -42,7 +42,7 @@
                         <input id="register-confirm" name="confirm_password" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password" minlength="6" required>
                     </div>
                 </div>
-                <label class="checkbox-label terms-label"><input type="checkbox" name="terms"> <span>Tôi đồng ý với <a href="#terms">Điều khoản sử dụng</a> và chính sách bảo mật.</span></label>
+                <label class="checkbox-label terms-label"><input type="checkbox" name="terms" value="1" required> <span>Tôi đồng ý với <a href="#terms">Điều khoản sử dụng</a> và chính sách bảo mật.</span></label>
                 <button class="button button-dark auth-submit" type="submit">Tạo tài khoản <span>→</span></button>
             </form>
             <p class="auth-switch">Đã có tài khoản? <a href="<?= BASE_URL ?>?act=login">Đăng nhập</a></p>
