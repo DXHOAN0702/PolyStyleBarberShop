@@ -5,7 +5,8 @@
     <header class="admin-heading"><h1>DỊCH VỤ &amp; BẢNG GIÁ</h1><p>Quản lý dịch vụ đang hiển thị và giá đặt lịch.</p></header>
     <details class="admin-panel editor-panel">
         <summary>+ Thêm dịch vụ</summary>
-        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-services" data-method="POST" class="admin-form-grid">
+        <form data-api-form data-endpoint="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=admin-api-services" data-method="POST" class="admin-form-grid">
+            <?= csrfHiddenInput() ?>
             <label>Tên dịch vụ <input name="name" maxlength="100" required></label>
             <label>Giá (đ) <input name="price" type="number" min="0" step="1" required></label>
             <label>Thời lượng (phút) <input name="duration_minutes" type="number" min="1" step="1" required></label>
@@ -37,14 +38,15 @@
                     <span class="state-pill <?= (int) $service['is_active'] === 1 ? 'state-active' : '' ?>"><?= (int) $service['is_active'] === 1 ? 'Đang hoạt động' : 'Ngừng hoạt động' ?></span>
                     <details>
                         <summary>Sửa dịch vụ</summary>
-                        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-services" data-method="PUT" class="admin-form-grid">
+                        <form data-api-form data-endpoint="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=admin-api-services" data-method="PUT" class="admin-form-grid">
+                            <?= csrfHiddenInput() ?>
                             <input type="hidden" name="id" value="<?= (int) $service['id'] ?>">
                             <label>Tên dịch vụ <input name="name" maxlength="100" value="<?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" required></label>
                             <label>Giá (đ) <input name="price" type="number" min="0" step="1" value="<?= (int) $service['price'] ?>" required></label>
                             <label>Thời lượng (phút) <input name="duration_minutes" type="number" min="1" step="1" value="<?= (int) $service['duration_minutes'] ?>" required></label>
                             <?php $serviceImageUrl = publicMediaUrl($service['image_url'] ?? null); ?>
                             <div class="admin-image-control" data-image-control>
-                                <img data-image-preview data-original-src="<?= htmlspecialchars($serviceImageUrl ?? '', ENT_QUOTES, 'UTF-8') ?>" <?php if ($serviceImageUrl !== null): ?>src="<?= htmlspecialchars($serviceImageUrl, ENT_QUOTES, 'UTF-8') ?>"<?php endif; ?> alt="Ảnh <?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" <?= $serviceImageUrl === null ? 'hidden' : '' ?>>
+                                <img data-image-preview data-original-src="<?= htmlspecialchars($serviceImageUrl ?? '', ENT_QUOTES, 'UTF-8') ?>" <?php if ($serviceImageUrl !== null): ?>src="<?= htmlspecialchars($serviceImageUrl, ENT_QUOTES, 'UTF-8') ?>"<?php endif; ?> alt="Ảnh <?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" <?= htmlspecialchars($serviceImageUrl === null ? 'hidden' : '', ENT_QUOTES, 'UTF-8') ?>>
                                 <label>Ảnh tải lên <input data-image-upload name="service_image" type="file" accept="image/jpeg,image/png,image/webp"></label>
                                 <small>JPG, PNG hoặc WebP · tối đa 5 MB</small>
                             </div>
@@ -55,7 +57,8 @@
                             <button class="dark" type="submit">Lưu thay đổi</button>
                             <small data-form-message aria-live="polite"></small>
                         </form>
-                        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-services" data-method="DELETE" class="delete-form" data-confirm="Xóa dịch vụ này?">
+                        <form data-api-form data-endpoint="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=admin-api-services" data-method="DELETE" class="delete-form" data-confirm="Xóa dịch vụ này?">
+                            <?= csrfHiddenInput() ?>
                             <input type="hidden" name="id" value="<?= (int) $service['id'] ?>">
                             <button type="submit" class="danger-button">Xóa dịch vụ</button>
                             <small data-form-message aria-live="polite"></small>

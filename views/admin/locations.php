@@ -5,7 +5,8 @@
     <header class="admin-heading"><h1>QUẢN LÝ CHI NHÁNH</h1><p>Cập nhật thông tin và giờ hoạt động của các cơ sở.</p></header>
     <details class="admin-panel editor-panel" open>
         <summary>+ Thêm chi nhánh</summary>
-        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-locations" data-method="POST" class="admin-form-grid">
+        <form data-api-form data-endpoint="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=admin-api-locations" data-method="POST" class="admin-form-grid">
+            <?= csrfHiddenInput() ?>
             <label>Tên chi nhánh <input name="name" maxlength="100" required></label>
             <label>Số điện thoại <input name="phone" type="tel" required></label>
             <label class="wide-field">Địa chỉ <input name="address" required></label>
@@ -29,7 +30,8 @@
                     <span class="state-pill <?= (int) $location['is_active'] === 1 ? 'state-active' : '' ?>"><?= (int) $location['is_active'] === 1 ? 'Đang hoạt động' : 'Ngừng hoạt động' ?></span>
                     <details>
                         <summary>Sửa chi nhánh</summary>
-                        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-locations" data-method="PUT" class="admin-form-grid">
+                        <form data-api-form data-endpoint="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=admin-api-locations" data-method="PUT" class="admin-form-grid">
+                            <?= csrfHiddenInput() ?>
                             <input type="hidden" name="id" value="<?= (int) $location['id'] ?>">
                             <label>Tên chi nhánh <input name="name" maxlength="100" value="<?= htmlspecialchars($location['name'], ENT_QUOTES, 'UTF-8') ?>" required></label>
                             <label>Số điện thoại <input name="phone" type="tel" value="<?= htmlspecialchars($location['phone'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required></label>
@@ -40,7 +42,8 @@
                             <button class="dark" type="submit">Lưu thay đổi</button>
                             <small data-form-message aria-live="polite"></small>
                         </form>
-                        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-locations" data-method="DELETE" class="delete-form" data-confirm="Xóa chi nhánh này?">
+                        <form data-api-form data-endpoint="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=admin-api-locations" data-method="DELETE" class="delete-form" data-confirm="Xóa chi nhánh này?">
+                            <?= csrfHiddenInput() ?>
                             <input type="hidden" name="id" value="<?= (int) $location['id'] ?>">
                             <button type="submit" class="danger-button">Xóa chi nhánh</button>
                             <small data-form-message aria-live="polite"></small>

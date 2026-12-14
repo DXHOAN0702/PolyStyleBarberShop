@@ -28,7 +28,7 @@ foreach ($dailySchedules as $schedule) {
         <article><span>Hoa hồng</span><strong><?= number_format((float) $stats['commission_amount'], 0, ',', '.') ?>đ</strong></article>
     </div>
     <section class="admin-panel">
-        <div class="panel-heading"><h2>LỊCH TUẦN</h2><span><?= $weekStart->format('d/m') ?> – <?= $weekEnd->format('d/m/Y') ?></span></div>
+        <div class="panel-heading"><h2>LỊCH TUẦN</h2><span><?= htmlspecialchars($weekStart->format('d/m'), ENT_QUOTES, 'UTF-8') ?> – <?= htmlspecialchars($weekEnd->format('d/m/Y'), ENT_QUOTES, 'UTF-8') ?></span></div>
         <div class="work-week">
             <?php for ($offset = 0; $offset < 7; $offset++): ?>
                 <?php
@@ -41,9 +41,9 @@ foreach ($dailySchedules as $schedule) {
                     : $weekly === null;
                 $schedule = $daily ?? $weekly;
                 ?>
-                <article class="<?= $dateKey === (new DateTimeImmutable('today', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('Y-m-d') ? 'today' : '' ?>">
+                <article class="<?= htmlspecialchars($dateKey === (new DateTimeImmutable('today', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('Y-m-d') ? 'today' : '', ENT_QUOTES, 'UTF-8') ?>">
                     <small><?= htmlspecialchars($dayLabels[(int) $date->format('w')] . ' · ' . $date->format('d/m'), ENT_QUOTES, 'UTF-8') ?></small>
-                    <strong><?= $isDayOff ? 'Chưa xếp ca' : 'CA LÀM' ?></strong>
+                    <strong><?= htmlspecialchars($isDayOff ? 'Chưa xếp ca' : 'CA LÀM', ENT_QUOTES, 'UTF-8') ?></strong>
                     <?php if ($schedule !== null && !$isDayOff): ?>
                         <span><?= htmlspecialchars(substr($schedule['start_time'], 0, 5), ENT_QUOTES, 'UTF-8') ?> – <?= htmlspecialchars(substr($schedule['end_time'], 0, 5), ENT_QUOTES, 'UTF-8') ?></span>
                         <?php if (!empty($schedule['break_start']) && !empty($schedule['break_end'])): ?>
@@ -61,11 +61,12 @@ foreach ($dailySchedules as $schedule) {
     <div class="schedule-editor-grid">
         <section class="admin-panel">
             <h2>CẬP NHẬT LỊCH TUẦN</h2>
-            <form data-api-form data-endpoint="<?= BASE_URL ?>?act=staff-api-save-weekly-schedule" data-method="POST" class="admin-form-grid">
+            <form data-api-form data-endpoint="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=staff-api-save-weekly-schedule" data-method="POST" class="admin-form-grid">
+                <?= csrfHiddenInput() ?>
                 <label>Ngày trong tuần
                     <select name="day_of_week">
                         <?php foreach ($dayLabels as $day => $label): ?>
-                            <option value="<?= $day ?>"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
+                            <option value="<?= (int) $day ?>"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
@@ -79,7 +80,8 @@ foreach ($dailySchedules as $schedule) {
         </section>
         <section class="admin-panel">
             <h2>ĐIỀU CHỈNH NGÀY CỤ THỂ</h2>
-            <form data-api-form data-endpoint="<?= BASE_URL ?>?act=staff-api-save-daily-schedule" data-method="POST" class="admin-form-grid">
+            <form data-api-form data-endpoint="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=staff-api-save-daily-schedule" data-method="POST" class="admin-form-grid">
+                <?= csrfHiddenInput() ?>
                 <label>Ngày <input type="date" name="work_date" value="<?= htmlspecialchars((new DateTimeImmutable('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('Y-m-d'), ENT_QUOTES, 'UTF-8') ?>" required></label>
                 <label>Ngày nghỉ?
                     <select name="is_day_off"><option value="0">Không</option><option value="1">Có</option></select>

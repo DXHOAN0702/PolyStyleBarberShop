@@ -19,7 +19,7 @@
             <h3>Top 5 sản phẩm mới nhất</h3>
             <ul>
                 <?php foreach ($top5ProductLatest as $product) : ?>
-                    <li><?= $product['name'] ?></li>
+                    <li><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></li>
                 <?php endforeach; ?>
             </ul>
         </div>

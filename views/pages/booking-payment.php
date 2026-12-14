@@ -14,6 +14,7 @@
         <div class="booking-main">
             <h2>Thông tin liên hệ</h2>
             <form class="booking-confirm-form" data-booking-submit>
+                <?= csrfHiddenInput() ?>
                 <?php if (is_array($currentUser) && ($currentUser['role'] ?? null) === 'customer'): ?>
                     <p class="booking-account-note">Đặt lịch bằng tài khoản <strong><?= htmlspecialchars($currentUser['full_name'], ENT_QUOTES, 'UTF-8') ?></strong> · <?= htmlspecialchars($currentUser['phone'], ENT_QUOTES, 'UTF-8') ?></p>
                 <?php else: ?>

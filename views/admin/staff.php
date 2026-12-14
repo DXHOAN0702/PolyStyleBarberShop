@@ -11,7 +11,8 @@ $activeStaffCount = count(array_filter(
     <header class="admin-heading"><h1>ĐỘI NGŨ POLY STYLE</h1><p>Quản lý tài khoản, chuyên môn và phân công chi nhánh.</p></header>
     <details class="admin-panel editor-panel">
         <summary>+ Thêm nhân viên</summary>
-        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-staff" data-method="POST" class="admin-form-grid">
+        <form data-api-form data-endpoint="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=admin-api-staff" data-method="POST" class="admin-form-grid">
+            <?= csrfHiddenInput() ?>
             <label>Họ tên <input name="full_name" maxlength="100" required></label>
             <label>Số điện thoại <input name="phone" type="tel" required></label>
             <label>Email <input name="email" type="email"></label>
@@ -69,7 +70,7 @@ $activeStaffCount = count(array_filter(
                     <?php if ($staffAvatarUrl !== null): ?>
                         <img class="staff-profile-avatar" src="<?= htmlspecialchars($staffAvatarUrl, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($staff['full_name'], ENT_QUOTES, 'UTF-8') ?>">
                     <?php endif; ?>
-                    <span class="state-pill <?= $isActive ? 'state-active' : '' ?>"><?= $isActive ? 'Đang hoạt động' : 'Ngừng hoạt động' ?></span>
+                    <span class="state-pill <?= htmlspecialchars($isActive ? 'state-active' : '', ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($isActive ? 'Đang hoạt động' : 'Ngừng hoạt động', ENT_QUOTES, 'UTF-8') ?></span>
                     <h2><?= htmlspecialchars($staff['full_name'], ENT_QUOTES, 'UTF-8') ?></h2>
                     <p><?= htmlspecialchars($staff['title'], ENT_QUOTES, 'UTF-8') ?> · <?= (int) $staff['experience_years'] ?> năm kinh nghiệm</p>
                     <p><?= htmlspecialchars($staffLocation['name'] ?? 'Chi nhánh không xác định', ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars($staff['phone'], ENT_QUOTES, 'UTF-8') ?></p>
@@ -77,14 +78,15 @@ $activeStaffCount = count(array_filter(
                     <div class="staff-rating"><strong>Hoa hồng <?= htmlspecialchars((string) $staff['commission_rate'], ENT_QUOTES, 'UTF-8') ?>%</strong><span>Tài khoản: <?= htmlspecialchars($staff['status'], ENT_QUOTES, 'UTF-8') ?></span></div>
                     <details>
                         <summary>Sửa hồ sơ</summary>
-                        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-staff" data-method="PUT" class="admin-form-grid">
+                        <form data-api-form data-endpoint="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=admin-api-staff" data-method="PUT" class="admin-form-grid">
+                            <?= csrfHiddenInput() ?>
                             <input type="hidden" name="staff_id" value="<?= (int) $staff['staff_id'] ?>">
                             <label>Họ tên <input name="full_name" maxlength="100" value="<?= htmlspecialchars($staff['full_name'], ENT_QUOTES, 'UTF-8') ?>" required></label>
                             <label>Số điện thoại <input name="phone" type="tel" value="<?= htmlspecialchars($staff['phone'], ENT_QUOTES, 'UTF-8') ?>" required></label>
                             <label>Email <input name="email" type="email" value="<?= htmlspecialchars($staff['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"></label>
                             <input type="hidden" name="avatar_url" value="<?= htmlspecialchars($staff['avatar_url'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                             <div class="admin-image-control" data-image-control>
-                                <img data-image-preview data-original-src="<?= htmlspecialchars($staffAvatarUrl ?? '', ENT_QUOTES, 'UTF-8') ?>" <?php if ($staffAvatarUrl !== null): ?>src="<?= htmlspecialchars($staffAvatarUrl, ENT_QUOTES, 'UTF-8') ?>"<?php endif; ?> alt="Ảnh <?= htmlspecialchars($staff['full_name'], ENT_QUOTES, 'UTF-8') ?>" <?= $staffAvatarUrl === null ? 'hidden' : '' ?>>
+                                <img data-image-preview data-original-src="<?= htmlspecialchars($staffAvatarUrl ?? '', ENT_QUOTES, 'UTF-8') ?>" <?php if ($staffAvatarUrl !== null): ?>src="<?= htmlspecialchars($staffAvatarUrl, ENT_QUOTES, 'UTF-8') ?>"<?php endif; ?> alt="Ảnh <?= htmlspecialchars($staff['full_name'], ENT_QUOTES, 'UTF-8') ?>" <?= htmlspecialchars($staffAvatarUrl === null ? 'hidden' : '', ENT_QUOTES, 'UTF-8') ?>>
                                 <label>Ảnh đại diện <input data-image-upload name="staff_avatar" type="file" accept="image/jpeg,image/png,image/webp"></label>
                                 <small>JPG, PNG hoặc WebP · tối đa 5 MB</small>
                             </div>
@@ -102,7 +104,7 @@ $activeStaffCount = count(array_filter(
                             <label>Chức danh <input name="title" maxlength="50" value="<?= htmlspecialchars($staff['title'], ENT_QUOTES, 'UTF-8') ?>" required></label>
                             <label>Số năm kinh nghiệm <input name="experience_years" type="number" min="0" step="1" value="<?= (int) $staff['experience_years'] ?>" required></label>
                             <label>Hoa hồng (%) <input name="commission_rate" type="number" min="0" max="100" step="0.01" value="<?= htmlspecialchars((string) $staff['commission_rate'], ENT_QUOTES, 'UTF-8') ?>" required></label>
-                            <label>Tài khoản <select name="status"><option value="active" <?= $staff['status'] === 'active' ? 'selected' : '' ?>>Hoạt động</option><option value="banned" <?= $staff['status'] === 'banned' ? 'selected' : '' ?>>Khóa</option></select></label>
+                            <label>Tài khoản <select name="status"><option value="active" <?= htmlspecialchars($staff['status'] === 'active' ? 'selected' : '', ENT_QUOTES, 'UTF-8') ?>>Hoạt động</option><option value="banned" <?= htmlspecialchars($staff['status'] === 'banned' ? 'selected' : '', ENT_QUOTES, 'UTF-8') ?>>Khóa</option></select></label>
                             <label>Hồ sơ <select name="is_active"><option value="1" <?= (int) $staff['is_active'] === 1 ? 'selected' : '' ?>>Hoạt động</option><option value="0" <?= (int) $staff['is_active'] !== 1 ? 'selected' : '' ?>>Ngừng hoạt động</option></select></label>
                             <label class="wide-field">Dịch vụ được phân công
                                 <select name="service_ids" multiple size="4">
@@ -120,7 +122,8 @@ $activeStaffCount = count(array_filter(
                             <small data-form-message aria-live="polite"></small>
                         </form>
                         <?php if ($isActive): ?>
-                            <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-staff" data-method="DELETE" class="delete-form" data-confirm="Ngừng hoạt động nhân viên này?">
+                            <form data-api-form data-endpoint="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=admin-api-staff" data-method="DELETE" class="delete-form" data-confirm="Ngừng hoạt động nhân viên này?">
+                                <?= csrfHiddenInput() ?>
                                 <input type="hidden" name="staff_id" value="<?= (int) $staff['staff_id'] ?>">
                                 <button type="submit" class="danger-button">Ngừng hoạt động</button>
                                 <small data-form-message aria-live="polite"></small>

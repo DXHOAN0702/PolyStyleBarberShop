@@ -3,6 +3,7 @@
 // Require file Common
 require_once './commons/env.php'; // Khai báo biến môi trường
 require_once './commons/function.php'; // Hàm hỗ trợ
+require_once './helpers/response.php';
 require_once './helpers/media.php';
 
 require_once './controllers/SiteController.php';
@@ -18,6 +19,25 @@ $controller = new SiteController();
 $adminController = new AdminController();
 $authMiddleware = new AuthMiddleware();
 $act = $_GET['act'] ?? 'home';
+$requestMethod = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+$effectiveMethod = $requestMethod;
+if (
+    $requestMethod === 'POST'
+    && is_string($_POST['_method'] ?? null)
+    && in_array(strtoupper($_POST['_method']), ['PUT', 'PATCH', 'DELETE'], true)
+) {
+    $effectiveMethod = strtoupper($_POST['_method']);
+}
+
+if (in_array($effectiveMethod, ['POST', 'PUT', 'PATCH', 'DELETE'], true) && !hasValidCsrfToken()) {
+    if (isApiRequest()) {
+        jsonError('Yêu cầu không hợp lệ hoặc CSRF token đã hết hạn.', 403);
+    }
+
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit('Yêu cầu không hợp lệ hoặc CSRF token đã hết hạn.');
+}
 
 switch ($act) {
     case 'getLocations':

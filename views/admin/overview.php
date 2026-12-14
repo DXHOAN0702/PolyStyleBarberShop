@@ -29,7 +29,7 @@ $maxRevenue = max(1, $maxRevenue);
             <div class="bar-chart">
                 <?php foreach ($monthlyRevenue as $month): ?>
                     <?php $height = (int) round(((int) $month['revenue'] / $maxRevenue) * 145); ?>
-                    <div><b><?= number_format((int) $month['revenue'] / 1000000, 1, ',', '.') ?>tr</b><i style="height:<?= $height ?>px"></i><span><?= htmlspecialchars($month['label'], ENT_QUOTES, 'UTF-8') ?></span></div>
+                    <div><b><?= htmlspecialchars(number_format((int) $month['revenue'] / 1000000, 1, ',', '.'), ENT_QUOTES, 'UTF-8') ?>tr</b><i style="height:<?= (int) $height ?>px"></i><span><?= htmlspecialchars($month['label'], ENT_QUOTES, 'UTF-8') ?></span></div>
                 <?php endforeach; ?>
             </div>
         </section>
@@ -39,7 +39,7 @@ $maxRevenue = max(1, $maxRevenue);
                 <div>
                     <b><?= htmlspecialchars($statusLabels[$status] ?? $status, ENT_QUOTES, 'UTF-8') ?></b>
                     <strong><?= number_format($count) ?></strong>
-                    <i><span style="width:<?= $appointmentCount > 0 ? (int) round($count / $appointmentCount * 100) : 0 ?>%"></span></i>
+                    <i><span style="width:<?= (int) ($appointmentCount > 0 ? round($count / $appointmentCount * 100) : 0) ?>%"></span></i>
                 </div>
             <?php endforeach; ?>
         </section>

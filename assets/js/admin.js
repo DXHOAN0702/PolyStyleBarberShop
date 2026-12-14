@@ -1,3 +1,8 @@
+function getCsrfToken() {
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.content : '';
+}
+
 document.querySelectorAll('[data-api-form]').forEach(function (form) {
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
@@ -19,6 +24,7 @@ document.querySelectorAll('[data-api-form]').forEach(function (form) {
                 fields[key] = value;
             }
         });
+        fields._csrf_token = getCsrfToken();
         form.querySelectorAll('select[multiple]').forEach(function (select) {
             fields[select.name] = Array.from(select.selectedOptions).map(function (option) {
                 return option.value;
@@ -34,7 +40,10 @@ document.querySelectorAll('[data-api-form]').forEach(function (form) {
         try {
             var request = {
                 method: method,
-                headers: { 'Accept': 'application/json' }
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-Token': getCsrfToken()
+                }
             };
             if (selectedFiles.length > 0) {
                 var body = new FormData();

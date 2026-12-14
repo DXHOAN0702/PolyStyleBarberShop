@@ -20,11 +20,12 @@
             <h2>Đăng nhập</h2>
             <p class="auth-intro">Nhập thông tin tài khoản để tiếp tục.</p>
             <?php foreach (getFlashMessages() as $flash): ?>
-                <p class="auth-intro" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>">
+                <p class="auth-intro" role="<?= htmlspecialchars($flash['type'] === 'error' ? 'alert' : 'status', ENT_QUOTES, 'UTF-8') ?>">
                     <?= htmlspecialchars($flash['message'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                 </p>
             <?php endforeach; ?>
-            <form class="auth-form" action="<?= BASE_URL ?>?act=login" method="post">
+            <form class="auth-form" action="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=login" method="post">
+                <?= csrfHiddenInput() ?>
                 <label for="login-identifier">Email hoặc số điện thoại</label>
                 <input id="login-identifier" name="login" type="text" placeholder="name@example.com hoặc 09xx xxx xxx" autocomplete="username" required>
                 <label for="login-password">Mật khẩu</label>

@@ -20,11 +20,12 @@
             <h2>Tạo tài khoản</h2>
             <p class="auth-intro">Điền thông tin bên dưới để đăng ký thành viên.</p>
             <?php foreach (getFlashMessages() as $flash): ?>
-                <p class="auth-intro" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>">
+                <p class="auth-intro" role="<?= htmlspecialchars($flash['type'] === 'error' ? 'alert' : 'status', ENT_QUOTES, 'UTF-8') ?>">
                     <?= htmlspecialchars($flash['message'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                 </p>
             <?php endforeach; ?>
-            <form class="auth-form" action="<?= BASE_URL ?>?act=register" method="post">
+            <form class="auth-form" action="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=register" method="post">
+                <?= csrfHiddenInput() ?>
                 <label for="register-name">Họ và tên</label>
                 <input id="register-name" name="full_name" type="text" placeholder="Tên của bạn" autocomplete="name" required>
                 <label for="register-email">Email</label>

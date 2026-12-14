@@ -21,7 +21,7 @@
                     <p><?= htmlspecialchars($service['description'] ?? 'Liên hệ để biết thêm chi tiết.', ENT_QUOTES, 'UTF-8') ?></p>
                     <div class="service-card-bottom">
                         <strong><?= number_format((float) $service['price'], 0, ',', '.') ?>đ</strong>
-                        <a class="button button-dark" href="<?= BASE_URL ?>?act=booking-service&amp;service_id=<?= (int) $service['id'] ?>">Đặt dịch vụ →</a>
+                        <a class="button button-dark" href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=booking-service&amp;service_id=<?= (int) $service['id'] ?>">Đặt dịch vụ →</a>
                     </div>
                 </article>
             <?php endforeach; ?>

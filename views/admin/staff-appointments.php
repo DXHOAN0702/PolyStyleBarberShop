@@ -24,7 +24,7 @@ $nextStatuses = [
             <select name="status">
                 <option value="">Tất cả trạng thái</option>
                 <?php foreach ($statusLabels as $value => $label): ?>
-                    <option value="<?= $value ?>" <?= ($_GET['status'] ?? '') === $value ? 'selected' : '' ?>><?= $label ?></option>
+                    <option value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>" <?= ($_GET['status'] ?? '') === $value ? 'selected' : '' ?>><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
                 <?php endforeach; ?>
             </select>
         </label>
@@ -51,13 +51,14 @@ $nextStatuses = [
                             <span><?= htmlspecialchars(implode(' · ', $services) ?: 'Không có dịch vụ', ENT_QUOTES, 'UTF-8') ?></span>
                             <span><?= htmlspecialchars($appointment['customer_phone'] ?? '—', ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars($appointment['location_name'], ENT_QUOTES, 'UTF-8') ?></span>
                         </div>
-                        <em class="<?= $appointment['status'] === 'completed' ? 'done' : '' ?>"><?= htmlspecialchars($statusLabels[$appointment['status']] ?? $appointment['status'], ENT_QUOTES, 'UTF-8') ?></em>
+                        <em class="<?= htmlspecialchars($appointment['status'] === 'completed' ? 'done' : '', ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($statusLabels[$appointment['status']] ?? $appointment['status'], ENT_QUOTES, 'UTF-8') ?></em>
                         <?php if ($transitions !== []): ?>
-                            <form data-api-form data-endpoint="<?= BASE_URL ?>?act=staff-api-update-status" data-method="POST" class="inline-api-form">
+                            <form data-api-form data-endpoint="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=staff-api-update-status" data-method="POST" class="inline-api-form">
+                                <?= csrfHiddenInput() ?>
                                 <input type="hidden" name="appointment_id" value="<?= (int) $appointment['appointment_id'] ?>">
                                 <select name="status" required aria-label="Trạng thái mới">
                                     <?php foreach ($transitions as $status => $label): ?>
-                                        <option value="<?= $status ?>"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
+                                        <option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
                                     <?php endforeach; ?>
                                 </select>
                                 <button class="dark" type="submit">Cập nhật</button>

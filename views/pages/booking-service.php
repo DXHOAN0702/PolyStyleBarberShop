@@ -30,7 +30,7 @@
                             value="<?= (int) $branch['id'] ?>"
                             data-name="<?= htmlspecialchars($branch['name'], ENT_QUOTES, 'UTF-8') ?>"
                             data-address="<?= htmlspecialchars($branch['address'], ENT_QUOTES, 'UTF-8') ?>"
-                            <?= $selectedLocationId === (int) $branch['id'] ? 'selected' : '' ?>
+                            <?= htmlspecialchars($selectedLocationId === (int) $branch['id'] ? 'selected' : '', ENT_QUOTES, 'UTF-8') ?>
                         ><?= htmlspecialchars($branch['name'], ENT_QUOTES, 'UTF-8') ?></option>
                     <?php endforeach; ?>
                 </select>
@@ -42,9 +42,9 @@
                 <?php else: ?>
                     <?php foreach ($services as $service): ?>
                         <button
-                            class="booking-option <?= $selectedServiceId === (int) $service['id'] ? 'selected' : '' ?>"
+                            class="booking-option <?= htmlspecialchars($selectedServiceId === (int) $service['id'] ? 'selected' : '', ENT_QUOTES, 'UTF-8') ?>"
                             type="button"
-                            aria-pressed="<?= $selectedServiceId === (int) $service['id'] ? 'true' : 'false' ?>"
+                            aria-pressed="<?= htmlspecialchars($selectedServiceId === (int) $service['id'] ? 'true' : 'false', ENT_QUOTES, 'UTF-8') ?>"
                             data-service-id="<?= (int) $service['id'] ?>"
                             data-name="<?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>"
                             data-price="<?= (float) $service['price'] ?>"

@@ -23,7 +23,7 @@ $navigation = [
         </button>
         <nav class="main-nav" aria-label="Điều hướng chính">
             <?php foreach ($navigation as $route => $label): ?>
-                <a class="<?= $currentPage === $route ? 'active' : '' ?>" href="<?= BASE_URL ?>?act=<?= $route ?>"><?= $label ?></a>
+                <a class="<?= htmlspecialchars($currentPage === $route ? 'active' : '', ENT_QUOTES, 'UTF-8') ?>" href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=<?= htmlspecialchars($route, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></a>
             <?php endforeach; ?>
             <a class="account-link <?= in_array($currentPage, ['account', 'register'], true) ? 'active' : '' ?>" href="<?= BASE_URL ?>?act=account">Tài khoản</a>
             <?php if ($isAdmin): ?>

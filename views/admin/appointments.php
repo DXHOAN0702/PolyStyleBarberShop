@@ -39,7 +39,7 @@ $statusLabels = [
             <select name="status">
                 <option value="">Tất cả trạng thái</option>
                 <?php foreach ($statusLabels as $status => $label): ?>
-                    <option value="<?= $status ?>" <?= ($filters['status'] ?? '') === $status ? 'selected' : '' ?>><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
+                    <option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>" <?= ($filters['status'] ?? '') === $status ? 'selected' : '' ?>><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
                 <?php endforeach; ?>
             </select>
         </label>
@@ -59,11 +59,12 @@ $statusLabels = [
                         <span><?= htmlspecialchars(implode(', ', $serviceNames) ?: '—', ENT_QUOTES, 'UTF-8') ?></span>
                         <span><?= htmlspecialchars($appointment['staff_name'], ENT_QUOTES, 'UTF-8') ?><small><?= htmlspecialchars($appointment['location_name'], ENT_QUOTES, 'UTF-8') ?></small></span>
                         <span><?= htmlspecialchars($statusLabels[$appointment['status']] ?? $appointment['status'], ENT_QUOTES, 'UTF-8') ?></span>
-                        <form data-api-form data-endpoint="<?= BASE_URL ?>?act=admin-api-update-appointment" data-method="POST" class="appointment-update-form">
+                        <form data-api-form data-endpoint="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=admin-api-update-appointment" data-method="POST" class="appointment-update-form">
+                            <?= csrfHiddenInput() ?>
                             <input type="hidden" name="appointment_id" value="<?= (int) $appointment['appointment_id'] ?>">
                             <select name="status" aria-label="Trạng thái">
                                 <?php foreach ($statusLabels as $status => $label): ?>
-                                    <option value="<?= $status ?>" <?= $appointment['status'] === $status ? 'selected' : '' ?>><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
+                                    <option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>" <?= htmlspecialchars($appointment['status'] === $status ? 'selected' : '', ENT_QUOTES, 'UTF-8') ?>><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
                                 <?php endforeach; ?>
                             </select>
                             <select name="staff_id" aria-label="Nhân viên phụ trách">

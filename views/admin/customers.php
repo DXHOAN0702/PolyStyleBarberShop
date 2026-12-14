@@ -20,7 +20,7 @@ $customerRevenue = array_sum(array_map(static fn(array $customer): float => (flo
                     <div>
                         <span><?= htmlspecialchars($customer['full_name'], ENT_QUOTES, 'UTF-8') ?></span>
                         <span><?= htmlspecialchars($customer['phone'], ENT_QUOTES, 'UTF-8') ?></span>
-                        <span><?= $customer['last_appointment_date'] ? htmlspecialchars(date('d/m/Y', strtotime($customer['last_appointment_date'])), ENT_QUOTES, 'UTF-8') : 'Chưa đặt lịch' ?></span>
+                        <span><?= htmlspecialchars($customer['last_appointment_date'] ? date('d/m/Y', strtotime($customer['last_appointment_date'])) : 'Chưa đặt lịch', ENT_QUOTES, 'UTF-8') ?></span>
                         <span><?= number_format((int) $customer['appointment_count']) ?></span>
                         <span><?= number_format((float) $customer['total_spent'], 0, ',', '.') ?>đ</span>
                         <span><?= htmlspecialchars($customer['email'] ?? '—', ENT_QUOTES, 'UTF-8') ?></span>

@@ -13,7 +13,7 @@
         <div class="branch-layout">
             <div class="branch-list">
                 <?php foreach ($branches as $index => $branch): ?>
-                    <button class="branch-option <?= $index === 0 ? 'selected' : '' ?>" type="button" data-branch="<?= $index ?>">
+                    <button class="branch-option <?= htmlspecialchars($index === 0 ? 'selected' : '', ENT_QUOTES, 'UTF-8') ?>" type="button" data-branch="<?= (int) $index ?>">
                         <span>
                             <strong><?= htmlspecialchars($branch['name'], ENT_QUOTES, 'UTF-8') ?></strong>
                             <small><?= htmlspecialchars($branch['address'], ENT_QUOTES, 'UTF-8') ?></small>
@@ -25,7 +25,7 @@
             </div>
             <div class="branch-feature">
                 <?php foreach ($branches as $index => $branch): ?>
-                    <article class="branch-panel branch-info-panel <?= $index === 0 ? 'is-active' : '' ?>" data-branch-panel="<?= $index ?>">
+                    <article class="branch-panel branch-info-panel <?= htmlspecialchars($index === 0 ? 'is-active' : '', ENT_QUOTES, 'UTF-8') ?>" data-branch-panel="<?= (int) $index ?>">
                         <p class="eyebrow">POLY STYLE BARBER</p>
                         <h2><?= htmlspecialchars($branch['name'], ENT_QUOTES, 'UTF-8') ?></h2>
                         <dl>

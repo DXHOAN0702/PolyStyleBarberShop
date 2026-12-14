@@ -31,7 +31,8 @@ $appointmentGroups = [
             <nav>
                 <a class="selected" href="#profile">Thông tin cá nhân</a>
                 <a href="#appointments">Lịch hẹn của tôi</a>
-                <form action="<?= BASE_URL ?>?act=logout" method="post">
+                <form action="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>?act=logout" method="post">
+                    <?= csrfHiddenInput() ?>
                     <button type="submit">Đăng xuất</button>
                 </form>
             </nav>
@@ -64,7 +65,7 @@ $appointmentGroups = [
                                 : ($appointment['status'] === 'completed' ? 'completed' : 'other');
                             $serviceNames = array_map(static fn(array $service): string => (string) $service['name'], $appointment['services']);
                             ?>
-                            <article class="account-appointment" data-account-appointment data-appointment-group="<?= $group ?>">
+                            <article class="account-appointment" data-account-appointment data-appointment-group="<?= htmlspecialchars($group, ENT_QUOTES, 'UTF-8') ?>">
                                 <div class="account-appointment-date">
                                     <b><?= htmlspecialchars(date('d', strtotime($appointment['appointment_date'])), ENT_QUOTES, 'UTF-8') ?></b>
                                     <span><?= htmlspecialchars(date('m/Y', strtotime($appointment['appointment_date'])), ENT_QUOTES, 'UTF-8') ?></span>

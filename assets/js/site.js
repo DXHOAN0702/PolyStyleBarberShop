@@ -1,3 +1,14 @@
+function getCsrfToken() {
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.content : '';
+}
+
+function csrfHeaders(headers) {
+    var requestHeaders = Object.assign({}, headers || {});
+    requestHeaders['X-CSRF-Token'] = getCsrfToken();
+    return requestHeaders;
+}
+
 document.querySelectorAll('.menu-toggle').forEach(function (button) {
     button.addEventListener('click', function () {
         var isOpen = button.getAttribute('aria-expanded') === 'true';
@@ -68,8 +79,11 @@ document.querySelectorAll('[data-cancel-appointment]').forEach(function (button)
         try {
             var response = await fetch('?act=cancelAppointment', {
                 method: 'POST',
-                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-                body: JSON.stringify({ appointment_id: button.dataset.cancelAppointment })
+                headers: csrfHeaders({ 'Accept': 'application/json', 'Content-Type': 'application/json' }),
+                body: JSON.stringify({
+                    appointment_id: button.dataset.cancelAppointment,
+                    _csrf_token: getCsrfToken()
+                })
             });
             var result = await response.json();
             if (!response.ok || result.success !== true) {
@@ -157,7 +171,19 @@ document.querySelectorAll('[data-cancel-appointment]').forEach(function (button)
     }
 
     async function fetchJson(url, options) {
-        var response = await fetch(url, options || { headers: { 'Accept': 'application/json' } });
+        var request = Object.assign({ headers: { 'Accept': 'application/json' } }, options || {});
+        var method = String(request.method || 'GET').toUpperCase();
+        if (['POST', 'PUT', 'PATCH', 'DELETE'].indexOf(method) !== -1) {
+            request.headers = csrfHeaders(request.headers);
+            if (typeof request.body === 'string') {
+                var payload = JSON.parse(request.body);
+                if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+                    payload._csrf_token = getCsrfToken();
+                    request.body = JSON.stringify(payload);
+                }
+            }
+        }
+        var response = await fetch(url, request);
         var result = await response.json();
         if (!response.ok || result.success !== true) {
             throw new Error(result.message || 'Không thể tải dữ liệu.');

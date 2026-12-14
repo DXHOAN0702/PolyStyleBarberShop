@@ -16,7 +16,7 @@
             <select name="location_id" aria-label="Lọc theo chi nhánh">
                 <option value="">Tất cả chi nhánh</option>
                 <?php foreach ($branches as $branch): ?>
-                    <option value="<?= (int) $branch['id'] ?>" <?= $selectedLocationId === (int) $branch['id'] ? 'selected' : '' ?>><?= htmlspecialchars($branch['name'], ENT_QUOTES, 'UTF-8') ?></option>
+                    <option value="<?= (int) $branch['id'] ?>" <?= htmlspecialchars($selectedLocationId === (int) $branch['id'] ? 'selected' : '', ENT_QUOTES, 'UTF-8') ?>><?= htmlspecialchars($branch['name'], ENT_QUOTES, 'UTF-8') ?></option>
                 <?php endforeach; ?>
             </select>
         </label>
@@ -49,7 +49,7 @@
                         <h2><?= htmlspecialchars($barber['full_name'], ENT_QUOTES, 'UTF-8') ?></h2>
                         <p><?= (int) $barber['experience_years'] ?> năm kinh nghiệm<?= !empty($barber['bio']) ? ' · ' . htmlspecialchars($barber['bio'], ENT_QUOTES, 'UTF-8') : '' ?></p>
                         <div class="barber-meta">
-                            <span><?= $rating > 0 ? '★ ' . number_format($rating, 1, ',', '.') . ' · ' . number_format((int) $barber['rating_count']) . ' đánh giá' : 'Chưa có đánh giá' ?> · <?= htmlspecialchars($barberLocation['name'] ?? 'Chi nhánh', ENT_QUOTES, 'UTF-8') ?></span>
+                            <span><?= htmlspecialchars(($rating > 0 ? '★ ' . number_format($rating, 1, ',', '.') . ' · ' . number_format((int) $barber['rating_count']) . ' đánh giá' : 'Chưa có đánh giá') . ' · ' . ($barberLocation['name'] ?? 'Chi nhánh'), ENT_QUOTES, 'UTF-8') ?></span>
                             <a href="<?= BASE_URL ?>?act=booking-service&amp;location_id=<?= (int) $barber['location_id'] ?>">Đặt lịch →</a>
                         </div>
                     </div>

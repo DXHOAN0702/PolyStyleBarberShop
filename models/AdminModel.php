@@ -104,6 +104,21 @@ class AdminModel
     }
 
     /**
+     * Lấy đường dẫn ảnh dịch vụ hiện tại trước khi cập nhật.
+     */
+    public function getServiceImage(int $serviceId): ?string
+    {
+        $statement = $this->pdo->prepare('SELECT image_url FROM services WHERE id = :id');
+        $statement->execute(['id' => $serviceId]);
+        $service = $statement->fetch(PDO::FETCH_ASSOC);
+        if ($service === false) {
+            throw new InvalidArgumentException('Không tìm thấy dịch vụ.');
+        }
+
+        return is_string($service['image_url']) ? $service['image_url'] : null;
+    }
+
+    /**
      * Tạo hoặc cập nhật dịch vụ.
      */
     public function saveService(array $data): int
@@ -308,6 +323,26 @@ class AdminModel
         unset($profile);
 
         return $staff;
+    }
+
+    /**
+     * Lấy ảnh đại diện hiện tại của staff trước khi cập nhật.
+     */
+    public function getStaffAvatar(int $staffId): ?string
+    {
+        $statement = $this->pdo->prepare(
+            "SELECT u.avatar_url
+             FROM staff_profiles AS sp
+             INNER JOIN users AS u ON u.id = sp.user_id
+             WHERE sp.id = :staff_id AND u.role = 'staff' AND u.deleted_at IS NULL"
+        );
+        $statement->execute(['staff_id' => $staffId]);
+        $staff = $statement->fetch(PDO::FETCH_ASSOC);
+        if ($staff === false) {
+            throw new InvalidArgumentException('Không tìm thấy hồ sơ staff.');
+        }
+
+        return is_string($staff['avatar_url']) ? $staff['avatar_url'] : null;
     }
 
     /**

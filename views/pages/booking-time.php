@@ -17,9 +17,9 @@ $weekdayLabels = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
             <div class="date-strip">
                 <?php for ($offset = 0; $offset < 7; $offset++): ?>
                     <?php $date = $today->modify('+' . $offset . ' days'); ?>
-                    <button class="date-choice" type="button" data-date="<?= $date->format('Y-m-d') ?>">
-                        <span><?= $weekdayLabels[(int) $date->format('w')] ?></span>
-                        <b><?= $date->format('d') ?></b>
+                    <button class="date-choice" type="button" data-date="<?= htmlspecialchars($date->format('Y-m-d'), ENT_QUOTES, 'UTF-8') ?>">
+                        <span><?= htmlspecialchars($weekdayLabels[(int) $date->format('w')], ENT_QUOTES, 'UTF-8') ?></span>
+                        <b><?= htmlspecialchars($date->format('d'), ENT_QUOTES, 'UTF-8') ?></b>
                     </button>
                 <?php endfor; ?>
             </div>

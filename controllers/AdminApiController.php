@@ -131,7 +131,17 @@ class AdminApiController
                     'staff' => ['avatar_url', 'staff_avatar', 'staff'],
                     default => null,
                 };
-                $previousImage = $imageField === null ? null : ($input[$imageField[0]] ?? null);
+                $previousImage = null;
+                if ($imageField !== null && $method !== 'POST') {
+                    $idField = $resource === 'staff' ? 'staff_id' : 'id';
+                    if (!isPositiveInteger($input[$idField] ?? null)) {
+                        jsonError($idField . ' phải là số nguyên dương.', 422);
+                    }
+                    $previousImage = match ($resource) {
+                        'services' => $this->model->getServiceImage((int) $input[$idField]),
+                        'staff' => $this->model->getStaffAvatar((int) $input[$idField]),
+                    };
+                }
                 $removeImage = $imageField !== null && ($input['remove_image'] ?? null) === '1';
                 $uploadedImage = $imageField === null
                     ? null
@@ -155,20 +165,25 @@ class AdminApiController
                     throw $exception;
                 }
 
-                if (($uploadedImage !== null || $removeImage) && is_string($previousImage)) {
+                $savedImage = $imageField === null ? null : ($input[$imageField[0]] ?? null);
+                if (
+                    is_string($previousImage)
+                    && $previousImage !== $savedImage
+                ) {
                     deleteUploadedImage($previousImage, $imageField[2]);
                 }
                 jsonSuccess($data, 'Đã lưu dữ liệu.', $method === 'POST' ? 201 : 200);
             }
 
             if ($method === 'DELETE') {
-                $input = array_merge($_GET, $this->readRequestData());
+                $input = $this->readRequestData();
                 $idField = $resource === 'staff' ? 'staff_id' : 'id';
-                if (!isPositiveInteger($input[$idField] ?? null)) {
+                $idValue = $input[$idField] ?? $_GET[$idField] ?? null;
+                if (!isPositiveInteger($idValue)) {
                     jsonError($idField . ' phải là số nguyên dương.', 422);
                 }
 
-                $id = (int) $input[$idField];
+                $id = (int) $idValue;
                 switch ($resource) {
                     case 'locations':
                         $this->model->deleteLocation($id);
@@ -202,12 +217,12 @@ class AdminApiController
     }
 
     /**
-     * Đọc JSON body hoặc form body và ghép với query parameters.
+     * Đọc dữ liệu JSON hoặc form-urlencoded từ body, không trộn với query string.
      */
     private function readRequestData(): array
     {
         try {
-            return array_merge($_GET, readInput());
+            return readInput();
         } catch (InvalidArgumentException $exception) {
             jsonError($exception->getMessage(), 400);
             exit;

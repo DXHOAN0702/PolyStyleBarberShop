@@ -63,8 +63,7 @@ function readInput(): array
         return $_POST;
     }
 
-    $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
-    if (stripos($contentType, 'application/json') !== 0) {
+    if (!isJsonRequestBody()) {
         return [];
     }
 
@@ -84,6 +83,69 @@ function readInput(): array
     }
 
     return $data;
+}
+
+/**
+ * Kiểm tra request body có đúng media type application/json hay không.
+ */
+function isJsonRequestBody(): bool
+{
+    $contentType = (string) ($_SERVER['CONTENT_TYPE'] ?? '');
+    $mediaType = strtolower(trim(explode(';', $contentType, 2)[0]));
+
+    return $mediaType === 'application/json';
+}
+
+/**
+ * Lấy hoặc tạo CSRF token ngẫu nhiên trong session hiện tại.
+ */
+function csrfToken(): string
+{
+    startSecureSession();
+    if (
+        !isset($_SESSION['_csrf_token'])
+        || !is_string($_SESSION['_csrf_token'])
+        || preg_match('/^[a-f0-9]{64}$/D', $_SESSION['_csrf_token']) !== 1
+    ) {
+        $_SESSION['_csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['_csrf_token'];
+}
+
+/**
+ * Tạo input ẩn để gửi CSRF token cùng các form HTML.
+ */
+function csrfHiddenInput(): string
+{
+    return '<input type="hidden" name="_csrf_token" value="'
+        . htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8')
+        . '">';
+}
+
+/**
+ * Xác thực token lấy từ header hoặc body của request thay đổi dữ liệu.
+ */
+function hasValidCsrfToken(): bool
+{
+    $providedToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
+    if (!is_string($providedToken) || $providedToken === '') {
+        $providedToken = $_POST['_csrf_token'] ?? null;
+    }
+
+    if (!is_string($providedToken) || $providedToken === '') {
+        if (isJsonRequestBody()) {
+            try {
+                $input = readInput();
+            } catch (InvalidArgumentException $exception) {
+                return false;
+            }
+            $providedToken = $input['_csrf_token'] ?? null;
+        }
+    }
+
+    return is_string($providedToken)
+        && hash_equals(csrfToken(), $providedToken);
 }
 
 /**

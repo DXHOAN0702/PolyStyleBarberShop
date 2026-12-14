@@ -60,7 +60,7 @@ $ratingLabel = $catalogStats['rating_avg'] === null
                     <?php if (!empty($service['image_url'])): ?>
                         <img class="teaser-image" src="<?= htmlspecialchars(publicMediaUrl($service['image_url']) ?? '', ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
                     <?php endif; ?>
-                    <span class="eyebrow">0<?= $index + 1 ?></span><h3><?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?></h3>
+                    <span class="eyebrow">0<?= htmlspecialchars((string) ($index + 1), ENT_QUOTES, 'UTF-8') ?></span><h3><?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?></h3>
                     <p><?= htmlspecialchars($service['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
                     <strong><?= number_format((float) $service['price'], 0, ',', '.') ?>đ <span><?= (int) $service['duration_minutes'] ?> phút →</span></strong>
                 </a>
@@ -78,7 +78,7 @@ $ratingLabel = $catalogStats['rating_avg'] === null
                     <strong><?= htmlspecialchars($promotion['code'], ENT_QUOTES, 'UTF-8') ?></strong>
                     <span><?= htmlspecialchars($promotion['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></span>
                     <small>
-                        <?= $promotion['discount_type'] === 'percentage' ? (int) $promotion['discount_value'] . '% giảm' : number_format((float) $promotion['discount_value'], 0, ',', '.') . 'đ giảm' ?>
+                        <?= htmlspecialchars($promotion['discount_type'] === 'percentage' ? (int) $promotion['discount_value'] . '% giảm' : number_format((float) $promotion['discount_value'], 0, ',', '.') . 'đ giảm', ENT_QUOTES, 'UTF-8') ?>
                         <?php if ($promotion['max_discount'] !== null): ?> · Tối đa <?= number_format((float) $promotion['max_discount'], 0, ',', '.') ?>đ<?php endif; ?>
                         <?php if ((float) $promotion['min_order_value'] > 0): ?> · Đơn từ <?= number_format((float) $promotion['min_order_value'], 0, ',', '.') ?>đ<?php endif; ?>
                     </small>

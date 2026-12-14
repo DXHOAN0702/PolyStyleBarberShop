@@ -88,11 +88,10 @@ class CatalogController
      */
     public function getAvailableSlots(): void
     {
-        try {
-            $input = array_merge($_GET, readInput());
-        } catch (InvalidArgumentException $exception) {
-            jsonError($exception->getMessage(), 400);
+        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+            jsonError('Phương thức không được hỗ trợ.', 405);
         }
+        $input = $_GET;
 
         $errors = [];
         foreach (['location_id', 'staff_id'] as $field) {
