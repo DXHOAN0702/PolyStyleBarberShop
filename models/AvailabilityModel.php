@@ -93,7 +93,8 @@ class AvailabilityModel
             throw new InvalidArgumentException('Thợ không hợp lệ tại chi nhánh đã chọn.');
         }
 
-        $date = new DateTimeImmutable($appointmentDate, new DateTimeZone('Asia/Ho_Chi_Minh'));
+        $timezone = new DateTimeZone('Asia/Ho_Chi_Minh');
+        $date = new DateTimeImmutable($appointmentDate, $timezone);
         $dailyScheduleStatement = $this->pdo->prepare(
             'SELECT start_time, end_time, break_start, break_end, is_day_off
              FROM staff_schedules
@@ -135,7 +136,6 @@ class AvailabilityModel
         $workEndTime = $schedule === false ? $location['close_time'] : $schedule['end_time'];
         $breakStartTime = $schedule === false ? null : $schedule['break_start'];
         $breakEndTime = $schedule === false ? null : $schedule['break_end'];
-        $timezone = new DateTimeZone('Asia/Ho_Chi_Minh');
         $workStart = $this->atDate($appointmentDate, $workStartTime, $timezone);
         $workEnd = $this->atDate($appointmentDate, $workEndTime, $timezone);
 

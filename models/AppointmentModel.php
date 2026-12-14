@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../helpers/response.php';
+require_once __DIR__ . '/../helpers/appointment.php';
 
 class AppointmentModel
 {
@@ -293,7 +294,7 @@ class AppointmentModel
             $where = 'a.customer_id = :customer_id';
             $parameters['customer_id'] = $customerId;
         } else {
-            $guestPhone = $this->normalizePhone($guestPhone);
+            $guestPhone = normalizePhone($guestPhone, 'guest_phone không hợp lệ.');
             $where = 'a.guest_phone = :guest_phone';
             $parameters['guest_phone'] = $guestPhone;
         }
@@ -332,50 +333,7 @@ class AppointmentModel
         $statement->execute($parameters);
         $appointments = $statement->fetchAll();
 
-        if ($appointments === []) {
-            return [];
-        }
-
-        $appointmentIds = array_column($appointments, 'appointment_id');
-        $placeholders = [];
-        $serviceParameters = [];
-        foreach ($appointmentIds as $index => $appointmentId) {
-            $placeholder = ':appointment_id_' . $index;
-            $placeholders[] = $placeholder;
-            $serviceParameters[$placeholder] = $appointmentId;
-        }
-
-        $serviceStatement = $this->pdo->prepare(
-            'SELECT
-                aps.appointment_id,
-                aps.service_id,
-                s.name AS service_name,
-                aps.price_at_booking,
-                aps.duration_at_booking
-             FROM appointment_services AS aps
-             LEFT JOIN services AS s ON s.id = aps.service_id
-             WHERE aps.appointment_id IN (' . implode(', ', $placeholders) . ')
-             ORDER BY aps.id ASC'
-        );
-        $serviceStatement->execute($serviceParameters);
-        $servicesByAppointment = [];
-        foreach ($serviceStatement->fetchAll() as $service) {
-            $appointmentId = (int) $service['appointment_id'];
-            $servicesByAppointment[$appointmentId][] = [
-                'service_id' => (int) $service['service_id'],
-                'name' => $service['service_name'],
-                'price_at_booking' => $service['price_at_booking'],
-                'duration_at_booking' => (int) $service['duration_at_booking'],
-            ];
-        }
-
-        foreach ($appointments as &$appointment) {
-            $appointmentId = (int) $appointment['appointment_id'];
-            $appointment['services'] = $servicesByAppointment[$appointmentId] ?? [];
-        }
-        unset($appointment);
-
-        return $appointments;
+        return attachAppointmentServices($this->pdo, $appointments);
     }
 
     /**
@@ -401,7 +359,7 @@ class AppointmentModel
         }
 
         if ($guestPhone !== null) {
-            $guestPhone = $this->normalizePhone($guestPhone);
+            $guestPhone = normalizePhone($guestPhone, 'guest_phone không hợp lệ.');
         }
 
         if ($cancelReason !== null) {
@@ -574,7 +532,7 @@ class AppointmentModel
             if (!is_string($guestPhone)) {
                 throw new InvalidArgumentException('guest_phone là bắt buộc khi đặt lịch vãng lai.');
             }
-            $guestPhone = $this->normalizePhone($guestPhone);
+            $guestPhone = normalizePhone($guestPhone, 'guest_phone không hợp lệ.');
         }
 
         $notes = $data['notes'] ?? null;
@@ -721,20 +679,4 @@ class AppointmentModel
         throw new UnexpectedValueException('Loại khuyến mãi trong cơ sở dữ liệu không hợp lệ.');
     }
 
-    /**
-     * Chuẩn hóa và xác thực số điện thoại trước khi lưu hoặc tra cứu.
-     */
-    private function normalizePhone(?string $phone): string
-    {
-        if (!is_string($phone)) {
-            throw new InvalidArgumentException('guest_phone không hợp lệ.');
-        }
-
-        $phone = preg_replace('/[\s().-]+/', '', trim($phone));
-        if (!is_string($phone) || !isValidPhoneNumber($phone) || strlen($phone) > 15) {
-            throw new InvalidArgumentException('guest_phone không hợp lệ.');
-        }
-
-        return $phone;
-    }
 }

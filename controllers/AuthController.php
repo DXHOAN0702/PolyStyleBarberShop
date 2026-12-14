@@ -29,8 +29,13 @@ class AuthController
         }
 
         $phone = $input['phone'] ?? null;
-        if (is_string($phone)) {
-            $phone = preg_replace('/[\s().-]+/', '', trim($phone));
+        $phoneNormalizationError = null;
+        if (is_string($phone) && trim($phone) !== '') {
+            try {
+                $phone = normalizePhone($phone);
+            } catch (InvalidArgumentException $exception) {
+                $phoneNormalizationError = $exception->getMessage();
+            }
         }
 
         $email = $input['email'] ?? null;
@@ -59,6 +64,9 @@ class AuthController
         }
 
         $errors = validateInput($validationData, $rules);
+        if ($phoneNormalizationError !== null) {
+            $errors['phone'] = $phoneNormalizationError;
+        }
         if (
             array_key_exists('confirm_password', $input)
             && $input['confirm_password'] !== $password

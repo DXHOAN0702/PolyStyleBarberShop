@@ -270,18 +270,37 @@ function isValidTime(mixed $value): bool
 }
 
 /**
- * Kiểm tra số điện thoại phổ biến, cho phép khoảng trắng và dấu phân cách.
+ * Chuẩn hóa và xác thực số điện thoại, cho phép khoảng trắng và dấu phân cách.
+ */
+function normalizePhone(mixed $value, string $errorMessage = 'Số điện thoại không hợp lệ.'): string
+{
+    if (!is_string($value)) {
+        throw new InvalidArgumentException($errorMessage);
+    }
+
+    $normalized = preg_replace('/[\s().-]+/', '', trim($value));
+    if (
+        !is_string($normalized)
+        || preg_match('/^\+?[0-9]{7,15}$/D', $normalized) !== 1
+        || strlen($normalized) > 15
+    ) {
+        throw new InvalidArgumentException($errorMessage);
+    }
+
+    return $normalized;
+}
+
+/**
+ * Kiểm tra một số điện thoại bằng cùng quy tắc với normalizePhone().
  */
 function isValidPhoneNumber(mixed $value): bool
 {
-    if (!is_string($value)) {
+    try {
+        normalizePhone($value);
+        return true;
+    } catch (InvalidArgumentException $exception) {
         return false;
     }
-
-    $normalized = preg_replace('/[\s().-]+/', '', $value);
-
-    return is_string($normalized)
-        && preg_match('/^\+?[0-9]{7,15}$/D', $normalized) === 1;
 }
 
 function isStringValue(mixed $value): bool

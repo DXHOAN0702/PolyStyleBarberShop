@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../helpers/response.php';
+require_once __DIR__ . '/../helpers/appointment.php';
 
 class AdminModel
 {
@@ -38,7 +39,7 @@ class AdminModel
         $locationId = $this->optionalId($data['id'] ?? null, 'id');
         $name = $this->requiredText($data, 'name', 100);
         $address = $this->requiredText($data, 'address');
-        $phone = $this->normalizePhone($data['phone'] ?? null);
+        $phone = normalizePhone($data['phone'] ?? null, 'phone không hợp lệ.');
         $openTime = $this->requiredTime($data, 'open_time');
         $closeTime = $this->requiredTime($data, 'close_time');
         if ($openTime >= $closeTime) {
@@ -375,7 +376,7 @@ class AdminModel
         $staffId = $this->optionalId($data['staff_id'] ?? null, 'staff_id');
         $isNewStaff = $staffId === null;
         $fullName = $this->requiredText($data, 'full_name', 100);
-        $phone = $this->normalizePhone($data['phone'] ?? null);
+        $phone = normalizePhone($data['phone'] ?? null, 'phone không hợp lệ.');
         $email = $this->optionalEmail($data['email'] ?? null);
         $avatarUrl = $this->optionalText($data, 'avatar_url', 255);
         $locationId = $this->positiveInteger($data['location_id'] ?? null, 'location_id');
@@ -612,7 +613,7 @@ class AdminModel
         $statement = $this->pdo->prepare($sql);
         $statement->execute($parameters);
 
-        return $this->attachServices($statement->fetchAll());
+        return attachAppointmentServices($this->pdo, $statement->fetchAll());
     }
 
     /**
@@ -867,66 +868,6 @@ class AdminModel
             'services' => $serviceStatement->fetchAll(),
             'branches' => $branchStatement->fetchAll(),
         ];
-    }
-
-    /**
-     * Gắn chi tiết dịch vụ đã đặt vào danh sách lịch hẹn.
-     */
-    private function attachServices(array $appointments): array
-    {
-        if ($appointments === []) {
-            return [];
-        }
-
-        $placeholders = [];
-        $parameters = [];
-        foreach ($appointments as $index => $appointment) {
-            $placeholder = ':appointment_id_' . $index;
-            $placeholders[] = $placeholder;
-            $parameters[$placeholder] = $appointment['appointment_id'];
-        }
-
-        $statement = $this->pdo->prepare(
-            'SELECT aps.appointment_id, aps.service_id, s.name AS service_name,
-                    aps.price_at_booking, aps.duration_at_booking
-             FROM appointment_services AS aps
-             LEFT JOIN services AS s ON s.id = aps.service_id
-             WHERE aps.appointment_id IN (' . implode(', ', $placeholders) . ')
-             ORDER BY aps.id ASC'
-        );
-        $statement->execute($parameters);
-        $servicesByAppointment = [];
-        foreach ($statement->fetchAll() as $service) {
-            $servicesByAppointment[(int) $service['appointment_id']][] = [
-                'service_id' => (int) $service['service_id'],
-                'name' => $service['service_name'],
-                'price_at_booking' => $service['price_at_booking'],
-                'duration_at_booking' => (int) $service['duration_at_booking'],
-            ];
-        }
-
-        foreach ($appointments as &$appointment) {
-            $appointment['services'] = $servicesByAppointment[(int) $appointment['appointment_id']] ?? [];
-        }
-        unset($appointment);
-
-        return $appointments;
-    }
-
-    /**
-     * Chuẩn hóa dữ liệu hồ sơ và xác thực số điện thoại.
-     */
-    private function normalizePhone(mixed $value): string
-    {
-        if (!is_string($value)) {
-            throw new InvalidArgumentException('phone không hợp lệ.');
-        }
-        $phone = preg_replace('/[\s().-]+/', '', trim($value));
-        if (!is_string($phone) || !isValidPhoneNumber($phone) || strlen($phone) > 15) {
-            throw new InvalidArgumentException('phone không hợp lệ.');
-        }
-
-        return $phone;
     }
 
     /**
